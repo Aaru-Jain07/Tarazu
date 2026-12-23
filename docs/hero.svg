@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Tarazu: Har hisaab, barabar">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#f6ead3"/></linearGradient>
+<linearGradient id="br" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e8bd5c"/><stop offset="1" stop-color="#b07a1f"/></linearGradient>
+<style>.k{font:600 14px 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:4px;fill:#1e7a4c}.n{font:800 84px 'Space Grotesk','Segoe UI',system-ui,sans-serif;letter-spacing:-3px;fill:#1e2230}.d{font:700 30px 'Noto Sans Devanagari',sans-serif;fill:#b07a1f}.t{font:600 26px 'Space Grotesk','Segoe UI',sans-serif;fill:#454a5c}
+.beam{transform-origin:930px 110px;animation:w 3.2s cubic-bezier(.45,0,.55,1) infinite}@keyframes w{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.pl{animation:pl 3.2s cubic-bezier(.45,0,.55,1) infinite}@keyframes pl{0%,100%{transform:translateY(22px)}50%{transform:translateY(-22px)}}
+.pr{animation:pr 3.2s cubic-bezier(.45,0,.55,1) infinite}@keyframes pr{0%,100%{transform:translateY(-22px)}50%{transform:translateY(22px)}}
+.up{opacity:0;animation:up .9s cubic-bezier(.16,1,.3,1) forwards}.a{animation-delay:.1s}.b{animation-delay:.35s}.c{animation-delay:.6s}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}</style></defs>
+<rect width="1200" height="320" rx="22" fill="url(#bg)" stroke="#1e2230" stroke-width="2"/>
+<text x="60" y="82" class="k up a">AI FOR KIRANA SHOPS · 13 INDIAN LANGUAGES</text>
+<text x="56" y="170" class="n up b">Tarazu <tspan class="d">तराज़ू</tspan></text>
+<text x="60" y="222" class="t up c">Har hisaab, barabar. Every account, balanced.</text>
+<rect x="60" y="250" width="130" height="34" rx="9" fill="#e3f1e8"/><text x="76" y="272" style="font:600 13px 'IBM Plex Mono',monospace;fill:#1e7a4c">BOLO KHATA</text>
+<rect x="200" y="250" width="150" height="34" rx="9" fill="#fff0d0"/><text x="214" y="272" style="font:600 13px 'IBM Plex Mono',monospace;fill:#8a5a00">STOCK RANGE</text>
+<rect x="360" y="250" width="150" height="34" rx="9" fill="#fbe7e2"/><text x="374" y="272" style="font:600 13px 'IBM Plex Mono',monospace;fill:#c8412b">BHAROSA SCORE</text>
+<rect x="520" y="250" width="140" height="34" rx="9" fill="#e8eef8"/><text x="534" y="272" style="font:600 13px 'IBM Plex Mono',monospace;fill:#2f5d9e">PAKKA KHATA</text>
+<path d="M930 110v150M880 266h100" stroke="#1e2230" stroke-width="7" stroke-linecap="round"/>
+<g class="beam"><path d="M820 110h220" stroke="url(#br)" stroke-width="9" stroke-linecap="round"/><circle cx="930" cy="110" r="9" fill="#b07a1f"/></g>
+<g class="pl"><path d="M820 110l-26 70M820 110l26 70" stroke="#b07a1f" stroke-width="2"/><path d="M780 180q40 26 80 0z" fill="url(#br)" stroke="#1e2230" stroke-width="2"/><rect x="806" y="164" width="16" height="16" fill="#c8412b"/><rect x="824" y="168" width="14" height="12" fill="#c8412b"/></g>
+<g class="pr"><path d="M1040 110l-26 70M1040 110l26 70" stroke="#b07a1f" stroke-width="2"/><path d="M1000 180q40 26 80 0z" fill="url(#br)" stroke="#1e2230" stroke-width="2"/><ellipse cx="1030" cy="176" rx="12" ry="4" fill="#e3a51c" stroke="#1e2230"/><ellipse cx="1050" cy="174" rx="12" ry="4" fill="#e3a51c" stroke="#1e2230"/></g>
+<text x="770" y="230" style="font:700 14px 'Space Grotesk',sans-serif;fill:#c8412b">udhaar out</text><text x="1000" y="230" style="font:700 14px 'Space Grotesk',sans-serif;fill:#1e7a4c">paid back</text>
+</svg>

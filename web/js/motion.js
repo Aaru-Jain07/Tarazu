@@ -26,7 +26,7 @@ export function initMotion() {
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; const el = e.target; el.classList.add('in');
     el.querySelectorAll?.('.scr').forEach(scramble); if (el.classList.contains('scr')) scramble(el);
-  }), { threshold: .3 });
+  }), { threshold: 0, rootMargin: '0px 0px -15% 0px' });
   $$('.sec-h, .pline, .panel, .scr').forEach(el => io.observe(el));
   // the tab marker slides under the selected tab
   const ind = document.getElementById('tabInd');

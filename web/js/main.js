@@ -29,7 +29,7 @@ const failsafe = setTimeout(() => document.body.classList.add('done'), 5000);
 // ───── the 3D shop ─────
 let scene = null;
 const balance = () => { const s = state(); const tot = s.given + s.back; return tot ? (s.given - s.back) / tot * 2.4 : 0; };
-try { scene = createScene($('#c'), { balance }); } catch (e) { document.documentElement.classList.add('no3d'); console.warn('3D off:', e.message); }
+const make3D = () => { try { scene = createScene($('#c'), { balance }); scene.onFrame = onFrame3D; } catch (e) { document.documentElement.classList.add('no3d'); console.warn('3D off:', e.message); } };
 
 // ───── the ad: shutter lifts, kinetic words over the 3D shop, the name is written ─────
 const AD_WORDS = [
@@ -71,7 +71,7 @@ async function playAd() {
     if (b >= AD_BEATS + 3) { end(); return; }
     raf = requestAnimationFrame(tick);
   };
-  tick();
+  if (window.__skipAd) end(); else tick();
 }
 
 // ───── hero, acts, scroll film ─────
@@ -83,7 +83,7 @@ function heroIn() {
   $$('[data-count]').forEach(el => { const to = +el.dataset.count, dec = +(el.dataset.dec || 0), t1 = performance.now();
     const f = () => { const u = Math.min(1, (performance.now() - t1) / 1400), e = 1 - Math.pow(1 - u, 3); el.textContent = (to * e).toFixed(dec); if (u < 1) requestAnimationFrame(f); }; RM ? el.textContent = to.toFixed(dec) : f(); });
 }
-const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .25 });
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
 $$('.reveal').forEach(el => io.observe(el));
 
 const acts = $$('[data-act]'), demo = $('#demo');
@@ -94,16 +94,22 @@ function onScroll() {
   if (y < vh * .3) p = 0;
   scene?.setProgress(p);
   const ai = Math.round(p); document.body.classList.toggle('act-r', ai === 2 || ai === 4);
-  const off = demo.getBoundingClientRect().top < vh * .6; $('#stage').classList.toggle('off', off);
-  $$('.pan-tag').forEach(el => el.classList.toggle('hide', off || !(p < .5 || Math.abs(p - 3) < .6)));
+  const dr = demo.getBoundingClientRect(), boloTab = $('#p-bolo')?.classList.contains('on') && innerWidth > 760, near = dr.top < vh * .6 && dr.bottom > vh * .35;
+  const inDemo = near && boloTab, past = dr.bottom <= vh * .35 || (near && !boloTab);
+  const stage = $('#stage'); stage.classList.toggle('dock', inDemo); stage.classList.toggle('off', past);
+  scene?.dock(inDemo); scene?.pause(past);
+  const slot = $('#scaleSlot');
+  if (inDemo && slot) { const r = slot.getBoundingClientRect(); Object.assign(stage.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); stage.classList.add('slotted'); }
+  else { stage.classList.remove('slotted'); stage.style.left = stage.style.top = stage.style.width = stage.style.height = ''; }
+  $$('.pan-tag').forEach(el => el.classList.toggle('hide', inDemo || past || !(p < .5 || Math.abs(p - 3) < .6)));
   const ids = ['home', 'features', 'how', 'faq']; let on = 'home'; ids.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < vh * .4) on = id; });
   $$('.nav a.l').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + on));
 }
-addEventListener('scroll', onScroll, { passive: true });
-if (scene) scene.onFrame = a => {
+addEventListener('resize', onScroll); document.addEventListener('click', () => requestAnimationFrame(onScroll)); addEventListener('scroll', onScroll, { passive: true });
+function onFrame3D(a) {
   const L = $('#tagL'), R = $('#tagR');
   L.style.left = a.left[0] + 'px'; L.style.top = a.left[1] + 'px'; R.style.left = a.right[0] + 'px'; R.style.top = a.right[1] + 'px';
-};
+}
 $('#burger').onclick = () => $('#nav').classList.toggle('open');
 $$('.nav a.l').forEach(a => a.addEventListener('click', () => $('#nav').classList.remove('open')));
 
@@ -122,11 +128,14 @@ function fillActs() {
 }
 
 (async () => {
-  initDemo({ onChange: () => { fillActs(); scene?.pulse(); }, toast });
+  initDemo({ onChange: () => { fillActs(); scene?.pulse(); }, onSaved: kind => scene?.drop(kind), toast });
   fillActs();
   initMunim({ toast });
   const motion = initMotion(); onLang(() => setTimeout(motion.place, 30));
-  await boot(); clearTimeout(failsafe); document.body.classList.add('done');
+  $('#adSkip').onclick = () => { window.__skipAd = true; };
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+  make3D(); scene?.pause(true);
+  await boot(); scene?.pause(false); clearTimeout(failsafe); document.body.classList.add('done');
   let seen = false; try { seen = sessionStorage.getItem('tarazu_ad') === '1'; } catch {}
   if (new URLSearchParams(location.search).has('ad')) seen = false;
   if (RM || seen) heroIn(); else playAd();

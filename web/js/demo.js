@@ -29,7 +29,7 @@ export function miniScale(drop = null) {
     else { el.setAttribute('x', x - 6); el.setAttribute('y', y - 10); el.setAttribute('width', 12); el.setAttribute('height', 9); el.setAttribute('fill', '#c8412b'); el.setAttribute('stroke', '#1e2230'); }
     el.setAttribute('class', 'drop'); g.appendChild(el); setTimeout(() => el.remove(), 2400); }
 }
-let onChange = () => {}, toast = () => {};
+let onChange = () => {}, toast = () => {}, onSaved = () => {};
 
 const EXAMPLES = [
   ['Took, paid part', 'Ravi ne 500 ka saman liya aur sirf 200 diye, baaki kal dega'],
@@ -47,7 +47,7 @@ const EXAMPLES = [
 ];
 
 export function initDemo(opts) {
-  onChange = opts.onChange; toast = opts.toast;
+  onChange = opts.onChange; toast = opts.toast; onSaved = opts.onSaved || onSaved;
   $$('.tab').forEach(b => b.addEventListener('click', () => { $$('.tab').forEach(x => x.setAttribute('aria-selected', x === b)); $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.tab)); SFX.tick(); }));
   // Bolo
   $('#examples').innerHTML = EXAMPLES.map(([k, v]) => `<button class="ex" data-v="${esc(v)}" title="${k}">${esc(v)}</button>`).join('');
@@ -125,6 +125,7 @@ async function save(r) {
     if (p.paid > 0) { S.ledger.push({ date: SHOP.today, customer: name, type: 'payment', amount: p.paid, note: 'paid (spoken)' }); S.back += p.paid; c?.history.push({ type: 'payment', amount: p.paid, day: 0 }); firstType ??= 'payment'; }
   }
   await rechain(); renderCust(); SFX.save(); miniScale(r.people.reduce((s, p) => s + p.change, 0) > 0 ? 'credit' : 'payment');
+  r.people.forEach((p, i) => { if (p.bill > 0) setTimeout(() => onSaved('credit'), i * 500); if (p.paid > 0) setTimeout(() => onSaved('payment'), i * 500 + 350); });
   $('#entryCard').insertAdjacentHTML('beforeend', `<p class="okbar ok" style="margin-top:10px">Saved as entr${S.ledger.length - n0 > 1 ? 'ies' : 'y'} #${n0 + 1}${S.ledger.length - n0 > 1 ? '–#' + S.ledger.length : ''}, chained. Bharosa scores updated.</p>`);
   $('#saveIt').disabled = true; onChange();
 }

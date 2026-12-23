@@ -140,7 +140,9 @@ flowchart LR
   - bloom on the bulbs;
   - ACES tone mapping with a vignette and dither.
 
-  One *hour* value drives the sun angle, colour, fog and exposure: the intro runs from 6:18 to 8:00 as the shutter lifts. Quality steps down automatically on slow devices, there's a simpler fallback for GPUs without float render targets, and the page still works with WebGL off.
+  One *hour* value drives the sun angle, colour, fog and exposure: the intro runs from 6:18 to 8:00 as the shutter lifts.
+- **A tarazu that really weighs**: a brass beam with finials, a pointer needle over a dial, rings, link chains and rimmed bowls. The beam is a damped spring that settles where the weights balance, each pan swings as a pendulum, and every saved entry drops a parcel (goods taken) or coins (money paid) that bounce and knock the beam. In the demo the same 3D scale docks next to the bill slip, so you watch your entry get weighed.
+- **Fast on ordinary laptops**: the 3D is created after the first paint and paused during the boot check, integrated GPUs (Intel UHD, Iris, Mali, Adreno) start at a lighter quality with a pixel budget, a governor lowers effects and then resolution if a frame takes over 30 ms, and rendering stops when the 3D is off screen. There's a simpler fallback for GPUs without float render targets, and the page still works with WebGL off.
 - **Motion**: magnetic buttons, 3D card tilt, cipher-decode headings, wipe-in sections, a sliding tab marker, the pilot timeline drawing itself, and a mini brass scale in the demo that drops a coin or a parcel on each saved entry.
 - **Sound without files**: `web/js/audio.js` makes the shutter rattle, the dholak *dha/na* loop and the brass *ting* with WebAudio. The intro starts muted with a *Tap for sound* chip.
 - **13 languages**: `web/js/i18n.js` has a per-key English fallback, Urdu right-to-left, and speech in and out following the chosen language.

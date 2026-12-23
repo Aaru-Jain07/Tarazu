@@ -8,8 +8,8 @@
 <meta name="description" content="Tarazu is an AI assistant for kirana shops: speak your khata in 13 Indian languages, restock with a likely range, see whose udhaar is safe, and keep a tamper-proof khata.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbf6ee'/%3E%3Cpath d='M12 24h40M32 14v36M20 50h24' stroke='%231e2230' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 38q6 8 12 0M46 38q6 8 12 0' stroke='%23b07a1f' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Space+Grotesk:wght@500;700;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rozha+One&family=Hind:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=4">
 </head>
 <body class="locked">
 <a class="sr" href="#demo">Skip to the live demo</a>
@@ -56,6 +56,7 @@
 
 <main>
   <section class="hero" id="home">
+    <div class="hero-wm" aria-hidden="true">तराज़ू</div>
     <div class="hero-card reveal">
       <div class="kicker mono" data-i18n="kicker">AI for kirana shops · 13 Indian languages</div>
       <h1><span class="b">Tarazu.</span><br><span data-i18n="bolo_bas">Bolo, bas.</span></h1>
@@ -75,7 +76,7 @@
   </section>
 
   <div id="features">
-  <section class="act" data-act="1">
+  <section class="act" data-act="1"><div class="act-wm" aria-hidden="true">बोलो</div>
     <div class="panel reveal tilt">
       <div class="mono n">Act 01</div>
       <h2 class="scr" data-i18n="a1">Bolo khata</h2>
@@ -90,7 +91,7 @@
       </div>
     </div>
   </section>
-  <section class="act r" data-act="2">
+  <section class="act r" data-act="2"><div class="act-wm" aria-hidden="true">स्टॉक</div>
     <div class="panel reveal tilt">
       <div class="mono n">Act 02</div>
       <h2 class="scr" data-i18n="a2">Stock, as a range</h2>
@@ -98,7 +99,7 @@
       <div class="live" id="a2live"></div>
     </div>
   </section>
-  <section class="act" data-act="3">
+  <section class="act" data-act="3"><div class="act-wm" aria-hidden="true">भरोसा</div>
     <div class="panel reveal tilt">
       <div class="mono n">Act 03</div>
       <h2 class="scr" data-i18n="a3">Bharosa score</h2>
@@ -106,7 +107,7 @@
       <div class="live" id="a3live"></div>
     </div>
   </section>
-  <section class="act r" data-act="4">
+  <section class="act r" data-act="4"><div class="act-wm" aria-hidden="true">पक्का</div>
     <div class="panel reveal tilt">
       <div class="mono n">Act 04</div>
       <h2 class="scr" data-i18n="a4">Pakka khata</h2>
@@ -141,7 +142,7 @@
             <div class="row" style="margin-top:8px"><button class="btn sm" id="readIt">Read this line</button><span class="note">Voice needs Chrome or Edge; typing always works.</span></div>
             <div class="examples" id="examples"></div>
           </div>
-          <div class="card" id="entryCard"><h3>What Tarazu understood</h3><p class="note">Speak or pick an example on the left.</p></div>
+          <div class="rcol"><div class="scale-slot" id="scaleSlot"><span>Live tarazu · every entry is weighed here</span></div><div class="card parchi" id="entryCard"><h3>What Tarazu understood</h3><p class="note">Speak or pick an example on the left.</p></div></div>
         </div>
       </div>
 
@@ -177,10 +178,10 @@
     <div class="sec-h"><h2 class="scr" data-i18n="nav_how">How it works</h2><p>Rules and maths make every decision. AI only listens and reads, and anything it isn't sure of becomes a question, never a guess.</p></div>
     <div class="wrap">
       <div class="steps">
-        <div class="step tilt"><h3>Speak</h3><p>The owner says a line in any of 13 languages, or types it. Voice runs on the phone's own speech engine.</p><div class="who">Speech to text</div></div>
-        <div class="step tilt"><h3>Understand</h3><p>Tarazu finds the customer, udhaar or payment, amount and items, including numbers said as words, and reads it back.</p><div class="who">Rules first, AI as a checked helper</div></div>
-        <div class="step tilt"><h3>Write it pakka</h3><p>The entry joins a chain of fingerprints, so the khata can't be quietly edited later.</p><div class="who">SHA-256 hash chain</div></div>
-        <div class="step tilt"><h3>Decide</h3><p>Stock ranges, Bharosa scores, polite reminders at allowed hours, and a passbook a bank can read.</p><div class="who">Explainable maths</div></div>
+        <div class="step tilt"><i class="ico"><svg viewBox="0 0 48 48"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14"/></svg></i><h3>Speak</h3><p>The owner says a line in any of 13 languages, or types it. Voice runs on the phone's own speech engine.</p><div class="who">Speech to text</div></div>
+        <div class="step tilt"><i class="ico"><svg viewBox="0 0 48 48"><path d="M10 6h28v36l-4-3-4 3-4-3-4 3-4-3-4 3-4-3z"/><path d="M16 15h16M16 21h16M16 27h10"/></svg></i><h3>Understand</h3><p>Tarazu finds the customer, udhaar or payment, amount and items, including numbers said as words, and reads it back.</p><div class="who">Rules first, AI as a checked helper</div></div>
+        <div class="step tilt"><i class="ico"><svg viewBox="0 0 48 48"><rect x="6" y="18" width="14" height="12" rx="6"/><rect x="28" y="18" width="14" height="12" rx="6"/><path d="M18 24h12"/></svg></i><h3>Write it pakka</h3><p>The entry joins a chain of fingerprints, so the khata can't be quietly edited later.</p><div class="who">SHA-256 hash chain</div></div>
+        <div class="step tilt"><i class="ico"><svg viewBox="0 0 48 48"><path d="M24 8v32M14 42h20M8 14h32"/><path d="M8 14l-5 12h10zM40 14l-5 12h10z"/></svg></i><h3>Decide</h3><p>Stock ranges, Bharosa scores, polite reminders at allowed hours, and a passbook a bank can read.</p><div class="who">Explainable maths</div></div>
       </div>
       <div class="flowline" aria-hidden="true"></div>
     </div>
@@ -259,6 +260,6 @@
   </button>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=2"></script>
+<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>

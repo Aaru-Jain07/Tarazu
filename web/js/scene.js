@@ -16,6 +16,7 @@ const M = {
   mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; },
   tr(x, y, z) { return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]; },
   rz(a) { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; },
+  ry(a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; },
   sc(x, y, z) { return [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]; },
   inv(m) { const o = new Array(16), [a00, a01, a02, a03, a10, a11, a12, a13, a20, a21, a22, a23, a30, a31, a32, a33] = m;
     const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10, b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12,
@@ -140,7 +141,7 @@ void main(){
   vec3 n = normalize(vN), c = vC, V = normalize(uCam - vW);
   float rough = .7, metal = 0., h = 0., sss = 0., glass = 0.;
   if (vM < .5) { rough = .55 + .25 * n2(vW.xy * 6.); }
-  else if (vM < 1.5) { float g = fbm(vec2(vW.x * 1.2 + vW.z * 3., vW.y * 26.)); c *= .78 + .38 * g; h = g * .6; rough = .5 + .3 * g; }
+  else if (vM < 1.5) { vec2 wp = abs(vN.y) > .5 ? vec2(vW.z * 9. + fbm(vW.xz * 1.5) * 2., vW.x * .7) : vec2(vW.y * 9. + fbm(vW.xy * 1.5) * 2., (vW.x + vW.z) * .7); float aa = clamp(1. - length(fwidth(wp)) * 1.5, 0., 1.); float g = mix(.5, fbm(wp), aa); float ring = mix(.5, .5 + .5 * sin(wp.x * 3.1 + g * 4.), aa * .6); c *= .8 + .26 * g + .1 * ring; h = g * .18 * aa; rough = .45 + .25 * g; }
   else if (vM < 2.5) {
     vec2 t = vW.xz / .62, f = fract(t), id = floor(t); float grout = 1. - smoothstep(.0, .035, min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)));
     c *= (.88 + .16 * h21(id)) * (.92 + .1 * fbm(vW.xz * 3.)) * (1. - .45 * grout); h = -grout * .8 + fbm(vW.xz * 9.) * .08;
@@ -176,6 +177,7 @@ void main(){
   float dist = length(uCam - vW), fa = 1. - exp(-dist * uFog * exp(-max(vW.y, 0.) * .35));
   col = mix(col, uFogCol + uSunCol * .06 * pow(max(dot(-V, L), 0.), 6.), fa);
   if (uLite > .5) { col = aces(col * uExposure); col = pow(col, vec3(1. / 2.2)); }
+  col = clamp(col, 0., 60.); if (any(isnan(col))) col = vec3(0.);
   o = vec4(col, dist);
 }`;
 const VS_FULL = `#version 300 es
@@ -205,11 +207,11 @@ void main(){
     float den = exp(-max(p.y, 0.) * .4) * (.55 + .9 * n3(p * 1.3 + vec3(uTime * .05, 0., uTime * .03)));
     acc += lit * den * dt; }
   float phase = .3 + 1.8 * pow(max(dot(r, uSun), 0.), 5.);
-  o = vec4(uSunCol * acc * uDens * phase, 1.);
+  vec3 v = uSunCol * acc * uDens * phase; o = vec4(any(isnan(v)) ? vec3(0.) : clamp(v, 0., 20.), 1.);
 }`;
 const FS_BRIGHT = `#version 300 es
 precision highp float; uniform sampler2D uSrc; in vec2 vUv; out vec4 o;
-void main(){ vec3 c = texture(uSrc, vUv).rgb; float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(1.4, 4., l), 1.); }`;
+void main(){ vec3 c = clamp(texture(uSrc, vUv).rgb, 0., 60.); if (any(isnan(c))) c = vec3(0.); float l = max(c.r, max(c.g, c.b)); o = vec4(c * smoothstep(1.4, 4., l), 1.); }`;
 const FS_DOWN = `#version 300 es
 precision highp float; uniform sampler2D uSrc; uniform vec2 uTexel; in vec2 vUv; out vec4 o;
 void main(){ vec2 t = uTexel; o = vec4((texture(uSrc, vUv + t * vec2(-1,-1)).rgb + texture(uSrc, vUv + t * vec2(1,-1)).rgb + texture(uSrc, vUv + t * vec2(-1,1)).rgb + texture(uSrc, vUv + t * vec2(1,1)).rgb) * .25, 1.); }`;
@@ -221,6 +223,7 @@ void main(){
   if (uAOOn > .5) { float ao = 0.; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) ao += texture(uAO, vUv + vec2(float(x), float(y)) * uTexel * 1.5).r; c *= mix(1., ao / 9., .85); }
   if (uVolOn > .5) c += texture(uVol, vUv).rgb;
   vec3 bl = texture(uB0, vUv).rgb * .5 + texture(uB1, vUv).rgb * .6 + texture(uB2, vUv).rgb * .7 + texture(uB3, vUv).rgb * .8 + texture(uB4, vUv).rgb; c += bl * .3;
+  if (any(isnan(c))) c = vec3(0.);
   c = aces(c * uExposure); c = pow(c, vec3(1. / 2.2));
   vec2 q = vUv - .5; c *= 1. - dot(q, q) * .5;
   c += (fract(sin(dot(vUv * 1000. + uTime, vec2(12.9898, 78.233))) * 43758.5) - .5) / 255.;
@@ -290,13 +293,26 @@ export function createScene(canvas, { balance = () => 0 } = {}) {
   const PX = .85, PY = 2.18, PZ = .72;
   S.lathe(PX, 1.06, PZ, [[.36, 0], [.36, .04], [.3, .07], [.12, .1], [.08, .2], [.06, .5], [.075, .6], [.05, .7], [.045, PY - 1.18], [.08, PY - 1.12], [.05, PY - 1.05]], C.brass, 4, 0, 32);
   const L = Geo(); for (let i = 0; i < 6; i++) L.lathe(-2.7 + i * .32, 1.5 + Math.sin(i) * .03, .75, [[.07, 0], [.09, .04], [.07, .08]], hex('#2fae6a'), 0, 1, 16);
-  const beam = Geo(); beam.box(0, -.03, 0, 1.9, .06, .07, C.brass, 4).lathe(0, -.07, 0, [[.06, 0], [.07, .07], [.05, .14]], C.brassD, 4, 0, 16);
-  for (const x of [-.95, .95]) beam.lathe(x, -.07, 0, [[.04, 0], [.05, .05], [.035, .1]], C.brassD, 4, 0, 12);
-  const pan = fill => { const g = Geo(); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.2832; g.box(Math.cos(a) * .22, -.66, Math.sin(a) * .22, .01, .64, .01, C.brassD, 4); }
-    g.lathe(0, -.74, 0, [[.0, 0], [.2, .005], [.32, .03], [.37, .07], [.38, .08]], C.brass, 4, 0, 36, NONE, false); fill(g); return g; };
-  const panL = pan(g => { g.box(-.08, -.71, -.04, .16, .16, .12, C.red).box(.1, -.71, .05, .14, .11, .1, hex('#9e3022')).box(-.02, -.55, 0, .12, .08, .1, C.red); });
-  const panR = pan(g => { for (let i = 0; i < 9; i++) g.lathe(-.14 + (i % 3) * .14, -.71 + Math.floor(i / 3) * .022, -.06 + (i % 2) * .12, [[.055, 0], [.055, .018]], C.turmeric, 4, 0, 18); });
-  const mS = mesh(S), mF = mesh(F), mL = mesh(L), mB = mesh(beam), mPL = mesh(panL), mPR = mesh(panR);
+  // the beam: tapered bar, end finials and hooks, a pointer needle (kaanta) at the centre
+  const beam = Geo();
+  for (let k = 0; k < 10; k++) { const x0 = -.95 + k * .19, t = 1 - Math.abs(x0 + .095) / 1.0; beam.box(x0 + .095, -.03 - t * .012, 0, .19, .05 + t * .025, .055, C.brass, 4); }
+  beam.lathe(0, -.08, 0, [[.05, 0], [.075, .03], [.075, .13], [.05, .16]], C.brassD, 4, 0, 18);
+  for (const x of [-1.0, 1.0]) beam.lathe(x, -.04, 0, [[.0, 0], [.045, .02], [.05, .05], [.03, .08], [.012, .1], [.0, .11]], C.brass, 4, 0, 16).box(x, -.11, 0, .012, .08, .012, C.brassD, 4);
+  beam.box(0, .05, 0, .016, .34, .012, C.brassD, 4).lathe(0, .38, 0, [[.0, 0], [.022, .01], [.0, .04]], C.red, 0, 0, 10);
+  // the dial behind the needle (static, on top of the pillar)
+  for (let k = -6; k <= 6; k++) { const a = k * .05, r = .42; S.box(PX + Math.sin(a) * r, PY + Math.cos(a) * r - .02, PZ - .05, .008, k % 3 ? .03 : .05, .008, C.ink, 9); }
+  S.lathe(PX, PY + .02, PZ - .055, [[.0, 0], [.03, .0], [.03, .015]], C.brassD, 4, 0, 12);
+  // a pan assembly hangs from its hook at (0,0,0): a ring, three chains of links, a rimmed bowl
+  const panGeo = () => { const g = Geo();
+    g.lathe(0, -.06, 0, [[.035, 0], [.045, .02], [.035, .04]], C.brassD, 4, 0, 14);
+    for (let k = 0; k < 3; k++) { const a = k / 3 * 6.2832 + .5, ex = Math.cos(a) * .33, ez = Math.sin(a) * .33, n = 16;
+      for (let j = 0; j < n; j++) { const u = (j + .5) / n, x = ex * u, z = ez * u, y = -.07 - u * .6; j % 2 ? g.box(x, y - .02, z, .022, .04, .006, C.brassD, 4) : g.box(x, y - .02, z, .006, .04, .022, C.brassD, 4); } }
+    g.lathe(0, -.74, 0, [[.0, 0], [.18, .005], [.3, .03], [.36, .065], [.38, .085]], C.brass, 4, 0, 40, NONE, false);
+    g.lathe(0, -.66, 0, [[.38, 0], [.395, .008], [.38, .016]], C.brassD, 4, 0, 40, NONE, false);
+    return g; };
+  const coinG = Geo(); coinG.lathe(0, 0, 0, [[.055, 0], [.058, .004], [.058, .016], [.055, .02]], C.turmeric, 4, 0, 20);
+  const parcelG = Geo(); parcelG.box(0, 0, 0, .15, .11, .11, C.red).box(0, .11, 0, .155, .012, .02, hex('#f1d38f')).box(0, .055, .056, .02, .11, .004, hex('#f1d38f'));
+  const mS = mesh(S), mF = mesh(F), mL = mesh(L), mB = mesh(beam), mP = mesh(panGeo()), mCoin = mesh(coinG), mParcel = mesh(parcelG);
 
   // ───── render targets ─────
   const tex = (w, h, ifmt, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, ifmt, w, h);
@@ -323,15 +339,22 @@ export function createScene(canvas, { balance = () => 0 } = {}) {
     [[2.0, 2.7, 5.6], [-1.15, 1.65, 0]],
     [[-0.4, 2.1, 2.6], [-1.1, 1.1, 0.6]],
     [[-1.2, 2.5, 1.4], [-1.6, 2.0, -3.7]],
-    [[2.7, 2.55, 3.5], [0.6, 1.7, 0.4]],
+    [[3.0, 2.75, 4.3], [0.7, 1.72, 0.5]],
     [[-1.4, 2.4, 2.2], [-1.9, 1.15, 0.7]],
     [[0.2, 3.2, 7.2], [0.2, 1.4, -1]],
   ];
+  const DOCK = [[0.1, 2.3, 3.8], [0.8, 1.78, 0.72]];
   let prog = 0, target = 0, tilt = 0, tiltV = 0, mx = 0, my = 0, act4 = 0, glow = 0, raf = 0, visible = true, hour = 8.6, hourT = 8.6, t0 = performance.now();
-  let q = 3, frames = 0, msAcc = 0, last = performance.now();
-  const dpr = Math.min(1.25, devicePixelRatio || 1);
-  function resize() { const w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr)); if (canvas.width === w && canvas.height === h && (T || !hdr)) return; canvas.width = w; canvas.height = h; buildTargets(w, h); }
-  addEventListener('resize', resize); resize();
+  // weighing physics: beam angle θ (spring-damped toward the torque balance), pans swing as pendulums, items drop in
+  let theta = 0, thetaV = 0, swingL = 0, swingLV = 0, swingR = 0, swingRV = 0, docked = 0, dockT = 0, paused = false;
+  const items = { L: [], R: [] }, SLOTS = [[-.09, -.04], [.1, .05], [-.02, .12], [.12, -.1], [-.13, .09], [0, -.13], [.05, .02], [-.07, -.12], [.14, .12]];
+  const fillTo = (side, n, kind) => { const a = items[side]; while (a.length < n) { const s0 = SLOTS[a.length % SLOTS.length], layer = Math.floor(a.length / SLOTS.length); a.push({ kind, x: s0[0], z: s0[1], y: -.7 + layer * (kind === 'coin' ? .02 : .11), vy: 0, rest: -.7 + layer * (kind === 'coin' ? .02 : .11), rot: Math.random() * 6 }); } while (a.length > n) a.pop(); };
+  const ren = (gl.getExtension('WEBGL_debug_renderer_info') && gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)) || '';
+  const weakGPU = /intel|uhd|iris|mali|adreno|powervr|swiftshader|llvmpipe|microsoft basic/i.test(ren) && !/apple/i.test(ren);
+  let q = weakGPU ? 1 : 3, frames = 0, msAcc = 0, last = performance.now(), budget = weakGPU ? 0.75e6 : 1.3e6;
+  function resize() { const cw = canvas.clientWidth, ch = canvas.clientHeight, sc = Math.min(Math.min(1.25, devicePixelRatio || 1), Math.sqrt(budget / Math.max(1, cw * ch)));
+    const w = Math.max(2, Math.round(cw * sc)), h = Math.max(2, Math.round(ch * sc)); if (canvas.width === w && canvas.height === h && (T || !hdr)) return; canvas.width = w; canvas.height = h; buildTargets(w, h); }
+  addEventListener('resize', resize); resize(); new ResizeObserver(() => resize()).observe(canvas);
   addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (visible && !raf) loop(); });
   const io = new IntersectionObserver(es => { visible = es[0].isIntersecting && !document.hidden; if (visible && !raf) loop(); }); io.observe(canvas);
@@ -347,16 +370,27 @@ export function createScene(canvas, { balance = () => 0 } = {}) {
   let lastAnchors = null;
   function frame() {
     const now = performance.now(), time = (now - t0) / 1000;
-    const dtms = now - last; last = now; if (dtms < 200) { msAcc += dtms; frames++; } if (frames >= 40) { if (msAcc / frames > 34 && q > 0) q--; frames = 0; msAcc = 0; }
+    const dtms = now - last; last = now; if (dtms < 200) { msAcc += dtms; frames++; } if (frames >= 20) { const avg = msAcc / frames; if (avg > 30) { if (q > 0) q--; else if (budget > .35e6) { budget *= .7; resize(); } } frames = 0; msAcc = 0; }
     prog = lerp(prog, target, .07); hour = lerp(hour, hourT, .03);
     const i = clamp(Math.floor(prog), 0, KEYS.length - 2), u = ease(clamp(prog - i, 0, 1)), A = KEYS[i], B = KEYS[i + 1];
-    const eye = [0, 1, 2].map(k => lerp(A[0][k], B[0][k], u) + (k === 0 ? mx * .25 : k === 1 ? -my * .12 : 0)), tgt = [0, 1, 2].map(k => lerp(A[1][k], B[1][k], u));
-    const want = clamp(balance() * .55, -.32, .32) + mx * .07; tiltV += (want - tilt) * .06; tiltV *= .86; tilt += tiltV;
+    let eye = [0, 1, 2].map(k => lerp(A[0][k], B[0][k], u) + (k === 0 ? mx * .25 : k === 1 ? -my * .12 : 0)), tgt = [0, 1, 2].map(k => lerp(A[1][k], B[1][k], u));
+    if (docked > .001) { eye = eye.map((v, k) => lerp(v, DOCK[0][k] + (k === 0 ? Math.sin(time * .3) * .15 : 0), docked)); tgt = tgt.map((v, k) => lerp(v, DOCK[1][k], docked)); }
+    const dt = Math.min(.05, Math.max(.001, dtms / 1000));
+    if (!items.init) { const b = balance(); fillTo('L', clamp(Math.round(3 + b * 2.2), 1, 9), 'parcel'); fillTo('R', clamp(Math.round(5 - b * 3.5), 1, 9), 'coin'); items.init = true; }
+    const mL = items.L.reduce((s0, it) => s0 + (it.vy === 0 ? 1 : 0), 0) * 1.6, mR = items.R.reduce((s0, it) => s0 + (it.vy === 0 ? 1 : 0), 0) * .9;
+    const eq = clamp((mL - mR) * .045, -.28, .28) + mx * .04;
+    const acc = 18 * (eq - theta) - 3.2 * thetaV; thetaV += acc * dt; theta += thetaV * dt; tilt = theta;
+    swingLV += (-26 * swingL - 1.6 * swingLV - acc * .35) * dt; swingL += swingLV * dt; swingRV += (-26 * swingR - 1.6 * swingRV - acc * .35) * dt; swingR += swingRV * dt;
+    for (const side of ['L', 'R']) for (const it of items[side]) if (it.vy !== 0 || it.y > it.rest) { it.vy -= 9.8 * dt; it.y += it.vy * dt; if (it.y <= it.rest) { it.y = it.rest; const imp = Math.abs(it.vy); it.vy = imp > .9 ? imp * .25 : 0; thetaV += (side === 'L' ? 1 : -1) * imp * .35; if (side === 'L') swingLV += imp * .6; else swingRV -= imp * .6; } }
+    docked += (dockT - docked) * Math.min(1, dt * 4);
     act4 = lerp(act4, Math.abs(prog - 4) < .6 ? 1 : 0, .08); glow = Math.max(0, glow - .02);
     const W = canvas.width, H = canvas.height, VP = M.mul(M.persp(.72, W / H, .1, 60), M.look(eye, tgt));
     const LT = lightFor(hour), lc = [-0.5, 1.6, -1.0], LV = M.mul(M.ortho(-7.5, 7.5, -6, 6, .1, 30), M.look([lc[0] + LT.dir[0] * 14, lc[1] + LT.dir[1] * 14, lc[2] + LT.dir[2] * 14], lc));
-    const bm = M.mul(M.tr(PX, PY, PZ), M.rz(tilt)), ends = [-.95, .95].map(x => [PX + Math.cos(tilt) * x, PY + Math.sin(tilt) * x - .05, PZ]), sway = Math.sin(time * 1.3) * .01;
-    const I = M.tr(0, 0, 0), objects = [[mS, I], [mB, bm], [mPL, M.mul(M.tr(...ends[0]), M.rz(sway))], [mPR, M.mul(M.tr(...ends[1]), M.rz(-sway))]];
+    const bm = M.mul(M.tr(PX, PY, PZ), M.rz(tilt)), ends = [-1.0, 1.0].map(x => [PX + Math.cos(tilt) * x, PY + Math.sin(tilt) * x - .14, PZ]);
+    const pL = M.mul(M.tr(...ends[0]), M.rz(swingL)), pR = M.mul(M.tr(...ends[1]), M.rz(swingR));
+    const I = M.tr(0, 0, 0), objects = [[mS, I], [mB, bm], [mP, pL], [mP, pR]];
+    for (const it of items.L) objects.push([mParcel, M.mul(pL, M.mul(M.tr(it.x, it.y, it.z), M.ry ? M.ry(it.rot) : I))]);
+    for (const it of items.R) objects.push([mCoin, M.mul(pR, M.tr(it.x, it.y, it.z))]);
     if (act4 > .02) objects.push([mL, M.tr(0, (1 - act4) * -.6, 0)]);
     gl.enable(gl.DEPTH_TEST);
     // 1) shadow map
@@ -402,14 +436,19 @@ export function createScene(canvas, { balance = () => 0 } = {}) {
     }
     const projP = p => { const x = VP[0] * p[0] + VP[4] * p[1] + VP[8] * p[2] + VP[12], y = VP[1] * p[0] + VP[5] * p[1] + VP[9] * p[2] + VP[13], w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];
       return [(x / w * .5 + .5) * canvas.clientWidth, (1 - (y / w * .5 + .5)) * canvas.clientHeight]; };
-    lastAnchors = { left: projP([ends[0][0], ends[0][1] - .8, PZ]), right: projP([ends[1][0], ends[1][1] - .8, PZ]), tilt };
+    lastAnchors = { left: projP([ends[0][0], ends[0][1] - .85, PZ]), right: projP([ends[1][0], ends[1][1] - .85, PZ]), tilt };
     api.onFrame?.(lastAnchors);
   }
-  function loop() { raf = 0; if (!visible) return; try { frame(); } catch (e) { console.warn(e); return; } raf = requestAnimationFrame(loop); }
+  function loop() { raf = 0; if (!visible || paused) return; try { frame(); } catch (e) { console.warn(e); return; } raf = requestAnimationFrame(loop); }
   const api = {
     setProgress(p) { target = clamp(p, 0, KEYS.length - 1); },
     setHour(h, instant = false) { hourT = h; if (instant) hour = h; },
-    pulse() { glow = 1; tiltV += (Math.random() - .5) * .08; },
+    pulse() { glow = 1; },
+    drop(kind) { const side = kind === 'payment' ? 'R' : 'L', a = items[side]; const s0 = SLOTS[a.length % SLOTS.length], layer = Math.floor(a.length / SLOTS.length), rest = -.7 + layer * (side === 'R' ? .02 : .11);
+      a.push({ kind: side === 'R' ? 'coin' : 'parcel', x: s0[0], z: s0[1], y: rest + 1.1, vy: -.01, rest, rot: Math.random() * 6 });
+      if (a.length > 12) { a.shift(); a.forEach((x, i) => { const sl = SLOTS[i % SLOTS.length], ly = Math.floor(i / SLOTS.length); x.x = sl[0]; x.z = sl[1]; x.rest = -.7 + ly * (side === 'R' ? .02 : .11); if (x.vy === 0) x.y = x.rest; }); } },
+    dock(on) { dockT = on ? 1 : 0; },
+    pause(p) { paused = p; if (!p && !raf) { last = performance.now(); loop(); } },
     renderOnce() { frame(); },
     quality: () => q, setQuality(v) { q = v; }, hdr,
     onFrame: null,

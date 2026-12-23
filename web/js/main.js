@@ -1,6 +1,6 @@
 // Landing: boot counter tied to the real khata check, the shutter ad, the scroll film over the 3D shop, live act panels.
 import { t, setLang, langSelect, apply, lang, onLang } from './i18n.js';
-import { parseEntry, forecastRange, orderAdvice, bharosa, chain, verify, passbook } from './engine.js';
+import { understand, forecastRange, orderAdvice, bharosa, chain, verify, passbook } from './engine.js';
 import { SHOP, CATALOGUE, STOCK, CUSTOMERS, LEDGER, MONTHS } from './shop.js';
 import { unlock, SFX, score, BEAT, setMuted, isMuted } from './audio.js';
 import { createScene } from './scene.js';
@@ -109,8 +109,8 @@ $$('.nav a.l').forEach(a => a.addEventListener('click', () => $('#nav').classLis
 
 // ───── live numbers in the act panels (from the engine) ─────
 function fillActs() {
-  const e = parseEntry('Ravi ne dedh sau ka atta liya, udhaar', CATALOGUE);
-  $('#a1c').textContent = e.customer; $('#a1t').textContent = e.type === 'credit' ? 'Udhaar (credit)' : e.type; $('#a1a').textContent = inr(e.amount);
+  const u = understand('Ravi ne paanch sau ka saman liya, sau ka wapas kiya, aur sirf dedh sau diye', { catalogue: CATALOGUE, customers: CUSTOMERS.map(c => c.name) }).people[0];
+  $('#a1c').textContent = u.who; $('#a1b').textContent = inr(u.bill); $('#a1p').textContent = inr(u.paid); $('#a1a').textContent = '+' + inr(u.change);
   const s = STOCK[0], c = CATALOGUE.find(x => x.id === s.id), r = forecastRange({ sales: s.sales, horizon: s.daysToSupplier + s.cycle, tag: c.tag }), adv = orderAdvice({ range: r, onShelf: s.onShelf, packSize: c.pack, chosenPacks: 0 });
   $('#a2live').innerHTML = `<div class="kv"><span>${c.name}, next ${s.daysToSupplier + s.cycle} days</span><b>${r.p10}–${r.p90} kg</b></div><div class="kv"><span>Most likely</span><b>${r.p50} kg</b></div><div class="kv"><span>On the shelf</span><b>${s.onShelf} kg</b></div>
     <div class="kv"><span>Order (bags of ${c.pack})</span><b>${adv.plan} to plan · ${adv.safe} to be safe</b></div>${r.festival ? `<p class="note"><span class="fest">${r.festival.name} in ${r.festival.inDays} days</span> lifts demand around the day.</p>` : ''}`;

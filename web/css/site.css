@@ -301,3 +301,12 @@ footer .wrap{display:grid;gap:12px}
 .panel.reveal{clip-path:inset(0 0 100% 0);opacity:1;transform:translateY(20px)}
 .panel.reveal.in{clip-path:inset(-20px -20px -20px -20px);transform:none;transition:clip-path 1.1s var(--ease),transform 1.1s var(--ease)}
 .mag{will-change:transform}
+.person{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fffdf8}
+.person select{border:1.5px solid var(--brass);border-radius:8px;padding:4px 8px;background:#fff8e6;font-weight:700}
+.calc{margin-top:6px}
+.calc td{padding:6px 4px;vertical-align:top}
+.calc .op{width:22px;font:700 14px var(--mono);color:var(--brass)}
+.calc tr.info td{color:var(--sky);font-size:13px}
+.calc tr.tot td{border-top:1px dashed var(--line2);font-weight:600}
+.calc tr.big td{font:800 18px var(--disp)}
+.calc .up{color:var(--chilli)}.calc .down{color:var(--leaf)}

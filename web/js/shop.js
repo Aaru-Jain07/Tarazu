@@ -4,14 +4,14 @@ import { seeded } from './engine.js';
 export const SHOP = { name: 'Laxmi Kirana', area: 'Vile Parle East, Mumbai', owner: 'Suresh Gupta', today: '2026-12-23' };
 
 export const CATALOGUE = [
-  { id: 'sugar', name: 'Sugar 1 kg', price: 46, pack: 25, tag: 'sugar', aliases: ['cheeni', 'chini', 'sugar', 'शक्कर', 'चीनी', 'साखर'] },
-  { id: 'atta', name: 'Aashirvaad Atta 5 kg', price: 265, pack: 4, tag: 'atta', aliases: ['atta', 'aata', 'आटा', 'कणिक'] },
-  { id: 'oil', name: 'Fortune Oil 1 L', price: 155, pack: 12, tag: 'oil', aliases: ['tel', 'oil', 'तेल'] },
-  { id: 'maida', name: 'Maida 1 kg', price: 48, pack: 20, tag: 'maida', aliases: ['maida', 'मैदा'] },
-  { id: 'butter', name: 'Amul Butter 100 g', price: 58, pack: 30, tag: 'butter', aliases: ['butter', 'makhan', 'मक्खन', 'बटर'] },
-  { id: 'dal', name: 'Toor Dal 1 kg', price: 168, pack: 10, tag: 'dal', aliases: ['dal', 'daal', 'toor', 'दाल', 'तूर'] },
-  { id: 'milk', name: 'Amul Taaza 500 ml', price: 28, pack: 24, tag: 'milk', aliases: ['doodh', 'milk', 'दूध'] },
-  { id: 'jaggery', name: 'Jaggery 1 kg', price: 72, pack: 10, tag: 'jaggery', aliases: ['gud', 'gur', 'jaggery', 'गुड़', 'गूळ'] },
+  { id: 'sugar', name: 'Sugar 1 kg', price: 46, size: 1, unit: 'kg', pack: 25, tag: 'sugar', aliases: ['cheeni', 'chini', 'sugar', 'शक्कर', 'चीनी', 'साखर'] },
+  { id: 'atta', name: 'Aashirvaad Atta 5 kg', price: 265, size: 5, unit: 'kg', pack: 4, tag: 'atta', aliases: ['atta', 'aata', 'आटा', 'कणिक'] },
+  { id: 'oil', name: 'Fortune Oil 1 L', price: 155, size: 1, unit: 'L', pack: 12, tag: 'oil', aliases: ['tel', 'oil', 'तेल'] },
+  { id: 'maida', name: 'Maida 1 kg', price: 48, size: 1, unit: 'kg', pack: 20, tag: 'maida', aliases: ['maida', 'मैदा'] },
+  { id: 'butter', name: 'Amul Butter 100 g', price: 58, size: 100, unit: 'g', pack: 30, tag: 'butter', aliases: ['butter', 'makhan', 'मक्खन', 'बटर'] },
+  { id: 'dal', name: 'Toor Dal 1 kg', price: 168, size: 1, unit: 'kg', pack: 10, tag: 'dal', aliases: ['dal', 'daal', 'toor', 'दाल', 'तूर'] },
+  { id: 'milk', name: 'Amul Taaza 500 ml', price: 28, size: .5, unit: 'L', pack: 24, tag: 'milk', aliases: ['doodh', 'milk', 'दूध'] },
+  { id: 'jaggery', name: 'Jaggery 1 kg', price: 72, size: 1, unit: 'kg', pack: 10, tag: 'jaggery', aliases: ['gud', 'gur', 'jaggery', 'गुड़', 'गूळ'] },
 ];
 
 // 56 days of daily sales per item: weekday rhythm + noise (seeded), oldest first

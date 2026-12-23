@@ -1,6 +1,6 @@
 // The live demo on the sample shop: Bolo khata, Stock, Udhaar (Bharosa), Pakka khata.
 import { t, lang, onLang, SPEECH } from './i18n.js';
-import { parseEntry, forecastRange, orderAdvice, bharosa, reminderAllowed, reminderText, chain, verify, passbook } from './engine.js';
+import { understand, verifyAI, forecastRange, orderAdvice, bharosa, reminderAllowed, reminderText, chain, verify, passbook } from './engine.js';
 import { SHOP, CATALOGUE, STOCK, CUSTOMERS, LEDGER, MONTHS, SHOP_UDHAAR_90D } from './shop.js';
 import { SFX, unlock } from './audio.js';
 import { whyBtn } from './motion.js';
@@ -32,9 +32,18 @@ export function miniScale(drop = null) {
 let onChange = () => {}, toast = () => {};
 
 const EXAMPLES = [
-  ['Hinglish', 'Ravi ne dedh sau ka atta liya, udhaar'], ['Hindi', 'मीना ने ५०० रुपये जमा किए'], ['Marathi', 'सुनीता ताई ने दोन सौ रुपये उधारी'],
-  ['Number words', 'Iqbal bhai teen sau pachas udhaar'], ['Price list', 'Anita 2 kilo cheeni udhaar'], ['Bengali', 'রিনা ৩২০ টাকা জমা'],
-  ['English', 'Joseph paid 1800 rupees'], ['Missing amount', 'Ramesh udhaar'],
+  ['Took, paid part', 'Ravi ne 500 ka saman liya aur sirf 200 diye, baaki kal dega'],
+  ['First person', 'maine 100 ka liya aur sirf 50 diya'],
+  ['Half', 'Meena ne 300 ka liya aur aadhe paise diye'],
+  ['Less than the bill', 'Joseph ne 600 ka saman liya aur 100 kam diye'],
+  ['Return + payment', 'Ravi ne 500 ka liya, 100 ka wapas kiya, 300 diye'],
+  ['Rate × quantity', 'Lakshmi ne 2 kilo cheeni 46 rupaye kilo li aur 1 litre tel, 100 diye'],
+  ['Old udhaar', 'Iqbal ne pichle udhaar ka aadha chuka diya'],
+  ['Two customers', 'Ravi ne 200 diye aur Meena ne 350 ka saman liya'],
+  ['Hindi', 'रमेश ने ४०० का सामान लिया और सिर्फ़ डेढ़ सौ दिए'],
+  ['Marathi', 'मीना ताईने ५०० चे सामान घेतले आणि ३०० दिले'],
+  ['Shopkeeper speaking', 'maine Joseph ko 300 ka saman diya, usne 100 diye'],
+  ['Check my maths', 'Iqbal ne 1200 ka liya, 1000 diye, baaki 300 udhaar'],
 ];
 
 export function initDemo(opts) {
@@ -42,42 +51,63 @@ export function initDemo(opts) {
   $$('.tab').forEach(b => b.addEventListener('click', () => { $$('.tab').forEach(x => x.setAttribute('aria-selected', x === b)); $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.tab)); SFX.tick(); }));
   // Bolo
   $('#examples').innerHTML = EXAMPLES.map(([k, v]) => `<button class="ex" data-v="${esc(v)}" title="${k}">${esc(v)}</button>`).join('');
-  $('#examples').addEventListener('click', e => { const b = e.target.closest('.ex'); if (!b) return; $('#said').value = b.dataset.v; understand(); });
-  $('#readIt').onclick = understand;
-  $('#said').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); understand(); } });
+  $('#examples').addEventListener('click', e => { const b = e.target.closest('.ex'); if (!b) return; $('#said').value = b.dataset.v; runReader(); });
+  $('#readIt').onclick = () => runReader();
+  $('#said').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runReader(); } });
   setupMic();
   renderStock(); renderCust(); rechain(); miniScale();
   onLang(() => { renderStock(); renderCust(); if (S.sel.cust) showCust(S.sel.cust); });
 }
 
-// ───── Bolo khata ─────
-let last = null;
-function understand() {
+// ───── Bolo khata: read the whole sentence, then calculate ─────
+let last = null, answers = { who: {}, extra: '' };
+const readerCtx = () => ({ catalogue: CATALOGUE, customers: S.customers.map(c => c.name), outstanding: name => { const c = S.customers.find(x => x.name === name); return c ? bharosa(c).outstanding : null; } });
+let aiOK = null;
+async function aiAvailable() { if (aiOK !== null) return aiOK; try { const r = await fetch('/api/understand', { signal: AbortSignal.timeout(2500) }); aiOK = r.ok && (await r.json()).ai === true; } catch { aiOK = false; } return aiOK; }
+async function runReader(fresh = true) {
   const text = $('#said').value.trim(); if (!text) return;
-  last = parseEntry(text, CATALOGUE); showEntry(last);
+  if (fresh) answers = { who: {}, extra: '' };
+  const ctx = readerCtx();
+  let r = understand(text + answers.extra, ctx);
+  if (fresh && (r.questions.some(q => q.q !== 'customer') || r.confidence < .55) && await aiAvailable()) {
+    $('#entryCard').innerHTML = '<h3>What Tarazu understood</h3><p class="note">Reading it more carefully…</p>';
+    try {
+      const resp = await fetch('/api/understand', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, customers: ctx.customers, catalogue: CATALOGUE.map(c => ({ name: c.name, price: c.price })) }), signal: AbortSignal.timeout(12000) });
+      if (resp.ok) { const j = await resp.json(); const a = verifyAI(text, j.events, ctx); if (a.people.length && a.questions.filter(q => q.q !== 'customer').length < r.questions.filter(q => q.q !== 'customer').length) r = a; }
+    } catch {}
+  }
+  // apply answered names
+  r.people.forEach(p => { if (answers.who[p.who]) { const nm = answers.who[p.who], c = S.customers.find(x => x.name === nm); p.label = nm; p.before = c ? bharosa(c).outstanding : 0; p.after = Math.max(0, p.before + p.change); } else p.label = p.who; });
+  r.questions = r.questions.filter(q => !(q.q === 'customer' && r.people.every(p => !p.who.startsWith('__') || answers.who[p.who])));
+  last = r; showResult(r);
 }
-function showEntry(e) {
-  const typeLabel = { credit: 'Udhaar (credit)', payment: 'Payment received', sale: 'Cash sale' }[e.type];
-  const asks = e.questions.map(q => q === 'amount' ? `<label>How much? <input type="number" id="askAmt" min="1" placeholder="₹"></label>` : `<label>Whose khata? <input type="text" id="askCust" placeholder="Name"></label>`).join('');
+const STEP_ICON = { '+': '+', '−': '−', paid: '✓', info: 'ℹ' };
+function showResult(r) {
+  const engineBadge = r.engine === 'ai-checked' ? '<span class="pill payment">AI read · numbers checked</span>' : '<span class="pill sale">Read by Tarazu rules</span>';
+  const who = p => p.who.startsWith('__') ? `<label>Whose khata? <select class="whoSel" data-k="${p.who}"><option value="">choose…</option>${S.customers.map(c => `<option ${answers.who[p.who] === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="__new">+ new customer</option></select></label>` : `<b>${esc(p.label || p.who)}</b>`;
+  const card = p => `<div class="person">
+      <div class="row" style="justify-content:space-between">${who(p)}<span class="note">${p.change > 0 ? 'udhaar goes up' : p.change < 0 ? 'udhaar goes down' : 'no change to udhaar'}</span></div>
+      <table class="calc"><tbody>${p.steps.map(s => `<tr class="${s.op === 'info' ? 'info' : ''}"><td class="op">${STEP_ICON[s.op] || ''}</td><td>${esc(s.label)}<div class="note">${esc(s.why || '')}</div></td><td class="num">${s.op === 'info' ? '' : inr(s.amount)}</td></tr>`).join('')}
+        <tr class="tot"><td></td><td>Bill${p.paid ? ' − paid' : ''}</td><td class="num">${inr(p.bill)}${p.paid ? ' − ' + inr(p.paid) : ''}</td></tr>
+        <tr class="tot big"><td></td><td>Change to khata</td><td class="num ${p.change > 0 ? 'up' : p.change < 0 ? 'down' : ''}">${p.change > 0 ? '+' : p.change < 0 ? '−' : ''}${inr(Math.abs(p.change))}</td></tr>
+        ${p.before !== null && p.before !== undefined ? `<tr><td></td><td>Udhaar before → after</td><td class="num">${inr(p.before)} → <b>${inr(p.after)}</b></td></tr>` : ''}</tbody></table></div>`;
+  const qs = r.questions.filter(q => q.q !== 'customer');
   $('#entryCard').innerHTML = `<h3>What Tarazu understood</h3>
-    <div class="entry">
-      <div class="row"><span class="pill ${e.type}">${typeLabel}</span><span class="note">confidence ${Math.round(e.confidence * 100)}%</span></div>
-      <div class="conf"><i style="width:${e.confidence * 100}%"></i></div>
-      <div class="kv"><span>Customer</span><b>${esc(e.customer || '?')}</b></div>
-      <div class="big">${e.amount !== null ? inr(e.amount) : '₹ ?'}</div>
-      ${e.items.length ? `<div class="kv"><span>Items</span><b>${e.items.map(i => `${i.qty} ${i.unit} ${esc(i.name)}`).join(', ')}</b></div>` : ''}
-      <ul class="reasons">${e.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-      ${asks ? `<div class="ask"><b>Tarazu needs one thing before saving:</b>${asks}</div>` : ''}
-      <div class="row"><button class="btn sm ghost" id="speakBack">🔊 ${t('readback')}</button><button class="btn sm brass" id="saveIt">${t('save')}</button></div>
-    </div>`;
-  $('#speakBack').onclick = () => speak(readBack(e));
-  $('#saveIt').onclick = () => save(e);
+    <div class="row" style="margin-bottom:8px">${engineBadge}<span class="note">confidence ${Math.round(r.confidence * 100)}%</span></div>
+    ${r.people.length ? r.people.map(card).join('') : ''}
+    ${r.notes.length ? `<p class="note">${r.notes.map(esc).join(' ')}</p>` : ''}
+    ${qs.length ? `<div class="ask"><b>Tarazu needs to know before saving:</b>${qs.map((q, i) => `<label>${esc(q.text)} <input type="number" min="0" class="ansAmt" data-q="${q.q}" placeholder="₹"></label>`).join('')}<button class="btn sm" id="ansGo">Use these</button></div>` : ''}
+    <div class="row" style="margin-top:10px"><button class="btn sm ghost" id="speakBack">🔊 ${t('readback')}</button><button class="btn sm brass" id="saveIt" ${r.people.length ? '' : 'disabled'}>${t('save')}</button></div>`;
+  $$('.whoSel').forEach(sel => sel.onchange = () => { let v = sel.value; if (v === '__new') { v = (prompt('Customer name?') || '').trim(); if (!v) return; if (!S.customers.some(c => c.name === v)) S.customers.push({ id: v.toLowerCase().replace(/\W+/g, '-'), name: v, phone: '', lang: lang(), monthsAsCustomer: 0, monthlySpend: 3000, history: [], promises: [], lastReminderDaysAgo: null, remindersThisWeek: 0 }); } answers.who[sel.dataset.k] = v; runReader(false); });
+  $('#ansGo')?.addEventListener('click', () => { let extra = ''; $$('.ansAmt').forEach(inp => { const v = +inp.value; if (!v) return; if (inp.dataset.q === 'pay-amount') extra += ` , ${v} diye`; else if (inp.dataset.q === 'take-amount' || inp.dataset.q === 'meaning') extra += ` , ${v} ka saman liya`; else if (inp.dataset.q === 'return-amount') extra += ` , ${v} ka wapas kiya`; }); answers.extra += extra; runReader(false); });
+  $('#speakBack').onclick = () => speak(readBack(r));
+  $('#saveIt').onclick = () => save(r);
 }
-function readBack(e) {
-  const amt = e.amount ?? 0, who = e.customer || '';
-  const L = lang();
-  if (L === 'hi' || L === 'mr') return e.type === 'credit' ? `${who} के खाते में ${amt} रुपये उधार लिखूँ?` : e.type === 'payment' ? `${who} से ${amt} रुपये जमा लिखूँ?` : `${amt} रुपये नकद बिक्री लिखूँ?`;
-  return e.type === 'credit' ? `Write ${amt} rupees udhaar for ${who}?` : e.type === 'payment' ? `Write ${amt} rupees received from ${who}?` : `Write a cash sale of ${amt} rupees?`;
+function readBack(r) {
+  const H = lang() === 'hi' || lang() === 'mr';
+  return r.people.map(p => { const n = p.label && !p.label.startsWith('__') ? p.label : (H ? 'इस ग्राहक' : 'this customer'), ch = Math.abs(p.change);
+    return H ? `${n}: ${p.bill} का सामान, ${p.paid} दिए। ${p.change > 0 ? ch + ' रुपये उधार बढ़ा' : p.change < 0 ? ch + ' रुपये उधार घटा' : 'उधार नहीं बदला'}। सही है?`
+      : `${n}: goods worth ${p.bill}, paid ${p.paid}. ${p.change > 0 ? 'Udhaar goes up by ' + ch : p.change < 0 ? 'Udhaar goes down by ' + ch : 'No change to udhaar'}. Is that right?`; }).join(' ');
 }
 function speak(text) {
   if (!('speechSynthesis' in window)) { toast('This browser cannot speak'); return; }
@@ -85,16 +115,17 @@ function speak(text) {
   const v = speechSynthesis.getVoices().find(v => v.lang === u.lang) || speechSynthesis.getVoices().find(v => v.lang.startsWith(u.lang.slice(0, 2))); if (v) u.voice = v;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
-async function save(e) {
-  const amt = e.amount ?? +($('#askAmt')?.value || 0), who = e.customer || $('#askCust')?.value.trim();
-  if (!amt || amt <= 0) { toast('Tell Tarazu the amount first'); SFX.warn(); $('#askAmt')?.focus(); return; }
-  if (!who && e.type !== 'sale') { toast('Whose khata is this?'); SFX.warn(); $('#askCust')?.focus(); return; }
-  S.ledger.push({ date: SHOP.today, customer: who || 'Cash', type: e.type, amount: amt, note: e.items.map(i => i.name).join(', ') || 'spoken' });
-  if (e.type === 'credit') S.given += amt; if (e.type === 'payment') S.back += amt;
-  const c = S.customers.find(c => who && c.name.toLowerCase().startsWith(who.toLowerCase().split(' ')[0]));
-  if (c && e.type !== 'sale') c.history.push({ type: e.type, amount: amt, day: 0 });
-  await rechain(); renderCust(); SFX.save(); miniScale(e.type);
-  $('#entryCard').insertAdjacentHTML('beforeend', `<p class="okbar ok" style="margin-top:10px">Saved as entry #${S.ledger.length}, chained. ${c ? `${c.name}'s Bharosa score updated.` : ''}</p>`);
+async function save(r) {
+  if (r.questions.length) { toast(r.questions[0].text); SFX.warn(); return; }
+  if (r.people.some(p => p.who.startsWith('__') && !answers.who[p.who])) { toast('Whose khata is this?'); SFX.warn(); return; }
+  let firstType = null, n0 = S.ledger.length;
+  for (const p of r.people) {
+    const name = answers.who[p.who] || p.who, c = S.customers.find(x => x.name === name);
+    if (p.bill > 0) { S.ledger.push({ date: SHOP.today, customer: name, type: 'credit', amount: p.bill, note: 'goods (spoken)' }); S.given += p.bill; c?.history.push({ type: 'credit', amount: p.bill, day: 0 }); firstType ??= 'credit'; }
+    if (p.paid > 0) { S.ledger.push({ date: SHOP.today, customer: name, type: 'payment', amount: p.paid, note: 'paid (spoken)' }); S.back += p.paid; c?.history.push({ type: 'payment', amount: p.paid, day: 0 }); firstType ??= 'payment'; }
+  }
+  await rechain(); renderCust(); SFX.save(); miniScale(r.people.reduce((s, p) => s + p.change, 0) > 0 ? 'credit' : 'payment');
+  $('#entryCard').insertAdjacentHTML('beforeend', `<p class="okbar ok" style="margin-top:10px">Saved as entr${S.ledger.length - n0 > 1 ? 'ies' : 'y'} #${n0 + 1}${S.ledger.length - n0 > 1 ? '–#' + S.ledger.length : ''}, chained. Bharosa scores updated.</p>`);
   $('#saveIt').disabled = true; onChange();
 }
 function setupMic() {
@@ -106,7 +137,7 @@ function setupMic() {
     if (rec) { rec.stop(); return; }
     rec = new SR(); rec.lang = SPEECH[lang()] || 'hi-IN'; rec.interimResults = true; rec.maxAlternatives = 1;
     btn.classList.add('rec'); $('#micNote').textContent = 'Listening…';
-    rec.onresult = ev => { const r = [...ev.results].map(x => x[0].transcript).join(' '); $('#said').value = r; if (ev.results[ev.results.length - 1].isFinal) understand(); };
+    rec.onresult = ev => { const r = [...ev.results].map(x => x[0].transcript).join(' '); $('#said').value = r; if (ev.results[ev.results.length - 1].isFinal) runReader(); };
     rec.onerror = ev => toast(ev.error === 'not-allowed' ? 'Allow the microphone to speak' : 'Could not hear clearly, try again');
     rec.onend = () => { btn.classList.remove('rec'); $('#micNote').textContent = t('mic'); rec = null; };
     rec.start();

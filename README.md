@@ -6,7 +6,7 @@
 
 ![no install](https://img.shields.io/badge/install-nothing-1e7a4c?style=for-the-badge&labelColor=1e2230)
 ![languages](https://img.shields.io/badge/Indian_languages-13-e3a51c?style=for-the-badge&labelColor=1e2230)
-![tests](https://img.shields.io/badge/engine_tests-17_passing-1e7a4c?style=for-the-badge&labelColor=1e2230)
+![tests](https://img.shields.io/badge/tests-55_passing-1e7a4c?style=for-the-badge&labelColor=1e2230)
 ![3D](https://img.shields.io/badge/3D-raw_WebGL2-b07a1f?style=for-the-badge&labelColor=1e2230)
 ![audit](https://img.shields.io/badge/khata-SHA--256_chain-c8412b?style=for-the-badge&labelColor=1e2230)
 
@@ -24,12 +24,39 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 
 | | What it does | How |
 |---|---|---|
-| 🎙 **Bolo khata** | Speak *"Ravi ne dedh sau ka atta liya, udhaar"* and it becomes a khata entry, read back before saving | Rule-based reader for 13 languages: number words (*dedh sau* = 150, *teen sau pachas* = 350), every Indian digit script, udhaar and payment words. Never guesses an amount; asks instead |
+| 🎙 **Bolo khata** | Speak it the way people talk: *"maine 100 liya aur sirf 50 diya"*, *"Ravi ne 500 ka liya, 100 ka wapas kiya, aadhe paise diye"*. Tarazu works out who took, who paid and what changed, shows the sum step by step, and reads it back before saving | A sentence reader (see below) plus a calculator. It never guesses: a missing amount or name becomes a question |
 | 📦 **Stock, as a range** | *"You'll sell 91 to 108 kg of sugar before the supplier's next visit; order 4 bags to plan, 4 to be safe"* | Weekday rhythm + 400 bootstrap simulations of the last 8 weeks, festival lift (Christmas, Sankranti, Eid, Holi), a buy-more-or-less chooser that explains sell-out vs leftover risk |
 | 🤝 **Bharosa score** | Each customer's 0–100 udhaar trust score with every point explained, a safe limit, and a polite reminder in *their* language | Repayment ratio, days to clear, promises kept, tenure, current load. Reminders only 9 AM to 9 PM, max twice a week, 3 days apart, never on festivals, only after the owner taps |
 | 🔒 **Pakka khata** | Change one old entry and the khata shows it at once; a **Dukaan passbook** (300–900) a bank or NBFC can read | SHA-256 hash chain (each entry includes the last one's fingerprint), CSV export, passbook shared only when the owner switches it on |
 | ❓ **Why this number?** | Tap *why?* next to a stock range, a Bharosa score or the passbook score and see every input and the rule | The same engine values, shown as a worked sum |
 | 🤖 **Munim ji** | A robot munim who asks first, then answers *"whose udhaar is pending?"*, *"what should I restock?"* by text or voice | Answers only from the engine's numbers; off-topic questions get "I only talk about this shop" |
+
+## 🗣 How Tarazu understands a sentence
+
+1. **Split** the line into parts at *aur, lekin, phir, and, आणि, અને, এবং…*, and after a verb when a new amount follows (*"100 ka liya 50 diye"*). *"aur liya"* is read as "took more".
+2. **Who:** a name (*Ravi ne*, *रमेश ने*, *मीना ताईने*), *maine/मैंने* (the speaker), or *usne/वो* (the last person). The shopkeeper's view works too: *"maine Ravi ko 300 ka saman diya"* means Ravi took goods; *"maine Ravi se 500 liye"* means Ravi paid.
+3. **What:**
+   - took goods (*liya, kharida, le gaya, घेतले, took*);
+   - paid (*diya, jama, chukaya, दिले, paid*);
+   - returned (*wapas kiya*);
+   - discount (*chhoot, discount*);
+   - a statement of the old balance (*"450 baaki tha"*);
+   - a check of the remainder (*"baaki 200 udhaar"*).
+4. **How much:**
+   - numbers in digits in any script, or in words (Hindi 1–99, *sau, hazaar, lakh, dedh, dhai, saadhe, paune*);
+   - quantity × rate (*"2 kilo 46 rupaye kilo"*, *"14 ka ek"*), or the price list, which knows a 5 kg atta bag is ₹53 a kilo;
+   - relative amounts (*aadha, poora, 50 kam, 200 zyada, 1000 me se 600, kuch nahi diya*);
+   - old balances (*pichla udhaar, pura hisaab chukta*).
+5. **Calculate:** the bill is goods taken minus returns and discounts. Udhaar added is the bill minus what was paid. Extra money goes to the old udhaar. A remainder the person states is checked against the sum, and a mismatch becomes a question.
+
+**Optional AI reader for unusual sentences:** add `GEMINI_API_KEY` (free at aistudio.google.com) or `GROQ_API_KEY` in Vercel → Settings → Environment Variables (or in a local `.env` for `dev_server.py`).
+- **When it runs:** only when the rules leave a question.
+- **What it does:** it proposes events.
+- **What Tarazu checks:** every number must appear in what was said (or be quantity × rate), and its evidence must be the speaker's own words. Anything else is dropped.
+- **Who does the maths:** always the same calculator. The screen shows *"AI read · numbers checked"* when it was used.
+- **Keys:** stay on the server.
+
+**38 sentence tests** (`tests/understand.test.mjs`) cover Hinglish, Hindi, Marathi and English, first person, two customers in one line, returns, discounts, rates, half, full, less, more, old udhaar, and a wrong remainder.
 
 ## 🧪 How we'll prove it (pilot plan, no results yet)
 
@@ -52,8 +79,8 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 1. **Open the site.** The intro plays once: the shop's shutter rolls up into the 3D shop, the words land on a dholak beat (tap for sound), and the name is written. Any key or scroll skips it, or use `?ad=1` to replay.
 2. **Move your mouse** over the hero: the brass tarazu leans toward the cursor and is tipped by the real balance, *udhaar out* vs *paid back*.
 3. **Scroll the four acts**: the camera moves to the phone and bahi, the shelves, the scale and the ledger; each panel shows live engine numbers.
-4. **Demo → Bolo khata**: tap an example (Hinglish, Hindi, Marathi, Bengali, number words) or press the mic and speak (Chrome or Edge). Press **Save**: the entry is chained, the customer's score updates and the scale tips.
-5. Try **"Ramesh udhaar"**: no amount, so Tarazu asks instead of guessing.
+4. **Demo → Bolo khata**: tap an example, or speak (Chrome or Edge): *"maine 100 ka liya aur sirf 50 diya"*. Tarazu shows 100 − 50 = +₹50 and asks whose khata. Pick Ravi to see ₹2,400 → ₹2,450, then **Save**: two entries are chained, his score updates and the scale tips.
+5. Try **"Iqbal ne 1200 ka liya, 1000 diye, baaki 300 udhaar"**: the stated remainder doesn't match the sum, so Tarazu asks which is right.
 6. **Stock**: pick sugar, drag the order slider, and watch the advice change between sell-out, OK and leftover. *Send order to supplier* opens WhatsApp with the order typed.
 7. **Udhaar**: compare Joseph (100, trusted) with Ravi (careful): every point has a reason. Ravi's reminder is held because he was already reminded twice this week.
 8. **Pakka khata**: press **Try to change entry #2** and the chain breaks from #2 on; press undo. Look at the passbook score and its four reasons.
@@ -74,7 +101,7 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 
 ```bash
 python dev_server.py          # opens http://localhost:8000, nothing to install
-npm test                      # 17 engine tests (Node 20+)
+npm test                      # 55 tests: engine + sentence reader (Node 20+)
 ```
 
 Deploy: import the repo on Vercel; `vercel.json` serves `web/` as a static site. No keys and no backend needed.
@@ -127,14 +154,18 @@ flowchart LR
 | Stock ranges, festival lift, order chooser, supplier WhatsApp draft | Automatic WhatsApp sending (the owner taps send) |
 | Bharosa score, safe limit, reminders in 13 languages with contact rules | Reading bill photos |
 | Hash-chained khata, tamper demo, CSV export, passbook score | A bank or NBFC partner for the passbook |
-| Munim ji answering from the engine | An LLM fallback for unusual sentences (planned behind the rule reader, never for amounts) |
+| Sentence reader with step-by-step maths, 55 tests | |
+| Optional AI reader, numbers checked (needs a free key) | |
+| Munim ji answering from the engine | |
 
 ## Files
 
 ```
 web/index.html       landing, acts, demo, how it works, FAQ
 web/css/site.css     light, warm theme
-web/js/engine.js     parse · forecast · bharosa · reminders · hash chain · passbook
+web/js/understand.js the sentence reader + calculator (+ checks on AI output)
+web/js/engine.js     forecast · bharosa · reminders · hash chain · passbook
+api/understand.js    optional AI reader (Vercel function, keys server-side)
 web/js/shop.js       the sample shop (seeded)
 web/js/scene.js      3D shop + tarazu (raw WebGL2)
 web/js/demo.js       the four demo tabs
@@ -142,7 +173,7 @@ web/js/munim.js      Munim ji assistant
 web/js/audio.js      generated sound
 web/js/i18n.js       13 languages
 web/js/motion.js     magnetic buttons, tilt, decode headings, why-popovers
-tests/               node --test engine tests
+tests/               engine + 38 sentence tests
 dev_server.py        zero-install local server
 ```
 

@@ -3,8 +3,8 @@
 **Used**
 - cinematic-frontend: Acts, boot counter tied to the real chain check, ad intro, nav + language selector, robot assistant, voice/text, 13 languages, signature element (brass tarazu), crosshair panels, hard shadows
 - art-direction / frontend-design: light, warm kirana palette instead of the dark HUD default
-- procedural-city + ultrareal-webgl (partly): procedural 3D shop from primitives, wood/jute/tile/brass shading, Fresnel rim on brass, soft filmic curve, contact shadows
-- camera-tour + scroll-3d-story + threejs-flythrough: scroll-driven camera keys per act (raw WebGL2, no Three.js offline)
+- procedural-city + ultrareal-webgl: the shop is modelled in code and path-traced offline (real shapes first); 10 of the 12 techniques, volumetric fog and caustics left out for render time
+- camera-tour + scroll-video-scrub: scroll-driven camera with a stop per act, played as pre-rendered frames and stills
 - cursor-reactive + inertia-motion: scale beam sprung toward the cursor and the real balance
 - motion-graphics: kinetic word slams, name written stroke by stroke, letterbox, grain
 - chiptune-audio: generated shutter rattle, dholak loop synced to cuts, brass ting, starts muted

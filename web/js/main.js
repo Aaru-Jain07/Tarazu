@@ -1,10 +1,10 @@
-// Landing: boot counter tied to the real khata check, the shutter ad, the scroll film over the 3D shop, live act panels.
-import { t, setLang, langSelect, apply, lang, onLang } from './i18n.js';
+// Landing: boot counter tied to the real khata check, the shutter ad, the ray-traced scroll film with a live tarazu, live act panels.
+import { t, setLang, langSelect, apply, lang, onLang, SPEECH } from './i18n.js';
 import { understand, forecastRange, orderAdvice, bharosa, chain, verify, passbook } from './engine.js';
 import { SHOP, CATALOGUE, STOCK, CUSTOMERS, LEDGER, MONTHS } from './shop.js';
 import { unlock, SFX, score, BEAT, setMuted, isMuted } from './audio.js';
-import { createScene } from './scene.js';
-import { initDemo, state, shopUdhaar, miniScale } from './demo.js';
+import { createFilm, dockScale } from './film.js';
+import { initDemo, state, shopUdhaar } from './demo.js';
 import { initMunim } from './munim.js';
 import { initMotion } from './motion.js';
 
@@ -21,28 +21,54 @@ async function boot() {
   const n = $('#bootN'), bar = $('#bootBar');
   const chained = await chain(LEDGER); const steps = chained.length;
   for (let i = 1; i <= steps; i++) { await verify(chained.slice(0, i)); const p = Math.round(i / steps * 100); n.textContent = String(p).padStart(2, '0'); bar.style.width = p + '%'; await new Promise(r => setTimeout(r, RM ? 0 : 120)); }
-  $('#bootMsg').textContent = `${steps} entries checked · khata intact`;
+  $('#bootMsg').textContent = `${steps} entries checked, khata intact`;
   await new Promise(r => setTimeout(r, RM ? 0 : 250));
 }
 const failsafe = setTimeout(() => document.body.classList.add('done'), 5000);
 
-// ───── the 3D shop ─────
-let scene = null;
-const balance = () => { const s = state(); const tot = s.given + s.back; return tot ? (s.given - s.back) / tot * 2.4 : 0; };
-const make3D = () => { try { scene = createScene($('#c'), { balance }); scene.onFrame = onFrame3D; } catch (e) { document.documentElement.classList.add('no3d'); console.warn('3D off:', e.message); } };
+// ───── the shop film and the live tarazu ─────
+let film = null, dock = null;
+async function makeFilm() { try { film = await createFilm($('#c'), { onFrame: placeTags }); if (document.body.classList.contains('ad-on')) film.setWarm(.55, true); else weighLine(false); onScroll(); } catch (e) { document.documentElement.classList.add('no3d'); console.warn('Film off:', e.message); } }
+const makeDock = () => dockScale($('#dockC')).then(d => { dock = d; }, () => $('.scale-slot').remove());
+function placeTags(at, a) {
+  const L = $('#tagL'), R = $('#tagR'), on = !!at && a > .9 && !document.body.classList.contains('ad-on') && innerWidth > 900;
+  L.classList.toggle('hide', !on); R.classList.toggle('hide', !on);
+  if (on) [[L, at[0]], [R, at[1]]].forEach(([el, q]) => { el.style.transform = `translate(${q[0]}px, ${q[1]}px) translate(-50%, 0)`; });
+}
+// the hero line: read it with the real engine and put it on the scale
+const WEIGH = ['Ravi ne 500 ka saman liya aur poora paisa diya', 'Meena ne 300 ka liya, 100 ka wapas kiya, 50 diye', 'teen sau pachas ka saman diya, udhaar'];
+function weighLine(move = true) {
+  const text = $('#weighIn').value.trim(); if (!text) return;
+  const r = understand(text, { catalogue: CATALOGUE, customers: CUSTOMERS.map(c => c.name) }), p = r.people[0], out = $('#weighOut');
+  const ask = r.questions.find(q => q.q !== 'customer');
+  if (!p || (ask && !p.bill && !p.paid)) { out.innerHTML = ask ? ask.text : 'Say who took what, and how much they paid.'; return; }
+  const bill = r.people.reduce((s, x) => s + x.bill, 0), paid = r.people.reduce((s, x) => s + x.paid, 0), d = bill - paid;
+  $('#tagLv').textContent = inr(bill); $('#tagRv').textContent = inr(paid);
+  out.innerHTML = d > 0 ? `<b>${inr(d)}</b> goes on the khata` : d < 0 ? `<b>${inr(-d)}</b> comes off the old udhaar` : '<b>Barabar.</b> Nothing goes on the khata';
+  out.classList.toggle('even', d <= 0); if (move) film?.weigh(bill, paid);
+}
+$('#weigh').addEventListener('submit', e => { e.preventDefault(); unlock(); weighLine(); });
+$('#weighEx').innerHTML = WEIGH.map(w => `<button type="button">${w}</button>`).join('');
+$('#weighEx').addEventListener('click', e => { if (e.target.tagName !== 'BUTTON') return; $('#weighIn').value = e.target.textContent; unlock(); weighLine(); });
+$('#weighMic').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { toast('Voice needs Chrome or Edge. Type the line instead.'); $('#weighIn').focus(); return; }
+  const rec = new SR(), b = $('#weighMic'); rec.lang = SPEECH[lang()] || 'hi-IN'; rec.interimResults = true; b.classList.add('rec');
+  rec.onresult = ev => { $('#weighIn').value = [...ev.results].map(x => x[0].transcript).join(' '); if (ev.results[ev.results.length - 1].isFinal) weighLine(); };
+  rec.onerror = () => toast('Could not hear clearly, try again'); rec.onend = () => b.classList.remove('rec'); rec.start();
+};
 
-// ───── the ad: shutter lifts, kinetic words over the 3D shop, the name is written ─────
+// ───── the ad: shutter lifts, kinetic words over the shop, the name is written ─────
 const AD_WORDS = [
-  { w: 'Subah 7 baje.', at: 0 }, { w: 'Shutter up.', at: 4.6, cls: 'dark' },
-  { w: 'Udhaar.', at: 10, cls: 'dark' }, { w: 'Stock.', at: 14, cls: 'dark' }, { w: 'Hisaab.', at: 18, cls: 'dark' },
-  { w: 'Sab *dimaag* mein?', at: 22, cls: 'dark', stat: '1.4 crore kirana shops run this way every day' },
-  { w: 'Ab *bolkar*.', at: 28, cls: 'dark', stat: '13 Indian languages · numbers in words · every script' },
+  { w: 'Subah 7 baje.', at: 0 }, { w: 'Shutter up.', at: 4.6, cls: '' },
+  { w: 'Udhaar.', at: 10, cls: '' }, { w: 'Stock.', at: 14, cls: '' }, { w: 'Hisaab.', at: 18, cls: '' },
+  { w: 'Sab *dimaag* mein?', at: 22, cls: '', stat: '1.4 crore kirana shops run this way every day' },
+  { w: 'Ab *bolkar*.', at: 28, cls: '', stat: '13 Indian languages, numbers in words, every script' },
 ];
 const AD_BEATS = 36;
 async function playAd() {
   const ad = $('#ad'); let skipped = false, soundOn = false, t0 = 0, raf = 0;
   ad.hidden = false; document.body.classList.add('ad-on');
-  const end = () => { if (skipped) return; skipped = true; cancelAnimationFrame(raf); ad.style.transition = 'opacity .6s'; ad.style.opacity = 0; document.body.classList.remove('ad-on'); scene?.setHour(8.6); setTimeout(() => { ad.hidden = true; ad.style.opacity = ''; }, 600); heroIn(); try { sessionStorage.setItem('tarazu_ad', '1'); } catch {} };
+  const end = () => { if (skipped) return; skipped = true; cancelAnimationFrame(raf); ad.style.transition = 'opacity .6s'; ad.style.opacity = 0; document.body.classList.remove('ad-on'); film?.setWarm(0); weighLine(false); setTimeout(() => { ad.hidden = true; ad.style.opacity = ''; }, 600); heroIn(); try { sessionStorage.setItem('tarazu_ad2', '1'); } catch {} };
   $('#adSkip').onclick = e => { e.stopPropagation(); end(); };
   const startSound = () => { if (soundOn) return; const c = unlock(); if (!c) return; soundOn = true; setMuted(false); $('#adSound').classList.remove('pulse'); $('#adSound').textContent = '♪'; const el = (performance.now() - t0) / 1000;
     const startBeat = Math.ceil(el / (BEAT / 2)); score(c.currentTime + (startBeat * BEAT / 2 - el), AD_BEATS * 2 - startBeat); if (el < 4 * BEAT) SFX.shutter(c.currentTime + (4 * BEAT - el)); };
@@ -51,12 +77,12 @@ async function playAd() {
   const keys = e => { if (e.key === 'Escape') end(); else startSound(); }; addEventListener('keydown', keys);
   addEventListener('wheel', end, { once: true, passive: true }); addEventListener('touchmove', end, { once: true, passive: true });
   if (navigator.userActivation?.hasBeenActive) startSound();
-  scene?.setProgress(0); scene?.renderOnce?.();
+  film?.setProgress(0); film?.setWarm(.55, true);
   const word = $('#adWord'), stat = $('#adStat'); let shown = -1;
   const show = i => {
     const w = AD_WORDS[i]; word.classList.add('leave');
     setTimeout(() => { word.className = 'ad-word ' + (w.cls || ''); word.innerHTML = w.w.split(' ').map((x, k) => `<span class="${x.includes('*') ? 'hot' : ''}" style="animation-delay:${k * 90}ms">${x.replace(/\*/g, '')}</span>`).join(' ');
-      stat.textContent = w.stat || ''; stat.classList.toggle('on', !!w.stat); stat.style.color = w.cls === 'dark' ? '#1e2230' : '#fff'; }, shown < 0 ? 0 : 200);
+      stat.textContent = w.stat || ''; stat.classList.toggle('on', !!w.stat); }, shown < 0 ? 0 : 200);
     shown = i;
   };
   t0 = performance.now();
@@ -65,8 +91,8 @@ async function playAd() {
     const b = (performance.now() - t0) / 1000 / BEAT;
     const i = AD_WORDS.findLastIndex(w => b >= w.at); if (i !== shown && i >= 0) show(i);
     if (b >= 4 && !$('#shutter').classList.contains('up')) { $('#shutter').classList.add('up'); ad.classList.add('open'); $('.dawn').style.opacity = 0; $('#adShop').classList.add('on'); ad.style.background = 'transparent'; }
-    scene?.setHour(6.3 + Math.min(1, Math.max(0, (b - 3) / 26)) * 1.7, true);
-    if (b >= 4) scene?.setProgress(Math.min(1, (b - 4) / 30) * 0.15);
+    film?.setWarm(.55 * (1 - Math.min(1, Math.max(0, (b - 3) / 24))), true);
+    if (b >= 4) film?.setProgress(b < 31 ? Math.sin(Math.min(1, (b - 4) / 27) * Math.PI) * .8 : 0);
     if (b >= 32 && !$('#adEnd').classList.contains('on')) { $('#adEnd').classList.add('on'); word.classList.add('leave'); stat.classList.remove('on'); if (soundOn) setTimeout(() => SFX.ting(), 1700); }
     if (b >= AD_BEATS + 3) { end(); return; }
     raf = requestAnimationFrame(tick);
@@ -76,40 +102,20 @@ async function playAd() {
 
 // ───── hero, acts, scroll film ─────
 let heroDone = false;
-function heroIn() {
-  if (heroDone) return; heroDone = true;
-  document.body.classList.remove('locked');
-  $$('.hero .reveal').forEach(el => el.classList.add('in'));
-  $$('[data-count]').forEach(el => { const to = +el.dataset.count, dec = +(el.dataset.dec || 0), t1 = performance.now();
-    const f = () => { const u = Math.min(1, (performance.now() - t1) / 1400), e = 1 - Math.pow(1 - u, 3); el.textContent = (to * e).toFixed(dec); if (u < 1) requestAnimationFrame(f); }; RM ? el.textContent = to.toFixed(dec) : f(); });
-}
-const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
-$$('.reveal').forEach(el => io.observe(el));
-
-const acts = $$('[data-act]'), demo = $('#demo');
+function heroIn() { if (heroDone) return; heroDone = true; document.body.classList.remove('locked'); document.body.classList.add('hero-in'); }
+const acts = $$('[data-act]'), features = $('#features');
 function onScroll() {
-  const y = scrollY, vh = innerHeight;
-  let p = 0;
-  acts.forEach((a, i) => { const r = a.getBoundingClientRect(), mid = r.top + r.height / 2 - vh / 2; const f = 1 - Math.max(0, Math.min(1, mid / (r.height))); if (r.top < vh * .9) p = Math.max(p, i + Math.min(1, f)); });
-  if (y < vh * .3) p = 0;
-  scene?.setProgress(p);
-  const ai = Math.round(p); document.body.classList.toggle('act-r', ai === 2 || ai === 4);
-  const dr = demo.getBoundingClientRect(), boloTab = $('#p-bolo')?.classList.contains('on') && innerWidth > 760, near = dr.top < vh * .6 && dr.bottom > vh * .35;
-  const inDemo = near && boloTab, past = dr.bottom <= vh * .35 || (near && !boloTab);
-  const stage = $('#stage'); stage.classList.toggle('dock', inDemo); stage.classList.toggle('off', past);
-  scene?.dock(inDemo); scene?.pause(past);
-  const slot = $('#scaleSlot');
-  if (inDemo && slot) { const r = slot.getBoundingClientRect(); Object.assign(stage.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); stage.classList.add('slotted'); }
-  else { stage.classList.remove('slotted'); stage.style.left = stage.style.top = stage.style.width = stage.style.height = ''; }
-  $$('.pan-tag').forEach(el => el.classList.toggle('hide', inDemo || past || !(p < .5 || Math.abs(p - 3) < .6)));
-  const ids = ['home', 'features', 'how', 'faq']; let on = 'home'; ids.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < vh * .4) on = id; });
+  const vh = innerHeight; let p = 0;
+  acts.forEach(a => { const r = a.getBoundingClientRect(), mid = r.top + r.height / 2 - vh / 2; p += Math.max(0, Math.min(1, 1 - mid / r.height)); });
+  if (scrollY < 4) p = 0;
+  // each stop holds for a moment, so the board can be read over a still picture
+  const i = Math.floor(p), f = p - i, u = Math.max(0, Math.min(1, (f - .12) / .76)); p = Math.min(4, i + u);
+  if (!document.body.classList.contains('ad-on')) film?.setProgress(p);
+  const past = features.getBoundingClientRect().bottom < 0; $('#stage').classList.toggle('off', past); film?.pause(past);
+  const ids = ['home', 'features', 'how', 'pilot', 'faq']; let on = 'home'; ids.forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < vh * .4) on = id; });
   $$('.nav a.l').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + on));
 }
-addEventListener('resize', onScroll); document.addEventListener('click', () => requestAnimationFrame(onScroll)); addEventListener('scroll', onScroll, { passive: true });
-function onFrame3D(a) {
-  const L = $('#tagL'), R = $('#tagR');
-  L.style.left = a.left[0] + 'px'; L.style.top = a.left[1] + 'px'; R.style.left = a.right[0] + 'px'; R.style.top = a.right[1] + 'px';
-}
+addEventListener('resize', onScroll); addEventListener('scroll', onScroll, { passive: true });
 $('#burger').onclick = () => $('#nav').classList.toggle('open');
 $$('.nav a.l').forEach(a => a.addEventListener('click', () => $('#nav').classList.remove('open')));
 
@@ -124,19 +130,18 @@ function fillActs() {
   $('#a3live').innerHTML = sc.map(({ c, b }) => `<div class="kv"><span>${c.name}</span><b class="band-t ${b.band}">${b.score} · ${b.band}</b></div>`).join('') + `<p class="note">${sc[sc.length - 1].c.name.split(' ')[0]}: ${sc[sc.length - 1].b.reasons[0].text.toLowerCase()}.</p>`;
   const pb = passbook({ months: MONTHS, ...shopUdhaar() });
   $('#a4live').innerHTML = `<div class="kv"><span>Entries in the chain</span><b>${state().ledger.length}, all verified</b></div><div class="kv"><span>Dukaan passbook score</span><b>${pb.score} / 900</b></div><div class="kv"><span>Average monthly sales</span><b>${inr(pb.avgMonthlySales)}</b></div><p class="note">The passbook goes to a lender only if the owner switches it on.</p>`;
-  $('#tagLv').textContent = inr(state().given); $('#tagRv').textContent = inr(state().back);
 }
 
 (async () => {
-  initDemo({ onChange: () => { fillActs(); scene?.pulse(); }, onSaved: kind => scene?.drop(kind), toast });
+  initDemo({ onChange: () => { fillActs(); }, onSaved: kind => dock?.drop(kind), toast });
   fillActs();
   initMunim({ toast });
-  const motion = initMotion(); onLang(() => setTimeout(motion.place, 30));
+  initMotion();
   $('#adSkip').onclick = () => { window.__skipAd = true; };
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
-  make3D(); scene?.pause(true);
-  await boot(); scene?.pause(false); clearTimeout(failsafe); document.body.classList.add('done');
-  let seen = false; try { seen = sessionStorage.getItem('tarazu_ad') === '1'; } catch {}
+  const ready = makeFilm();
+  await boot(); await Promise.race([ready, new Promise(r => setTimeout(r, 2500))]); makeDock(); clearTimeout(failsafe); document.body.classList.add('done');
+  let seen = false; try { seen = sessionStorage.getItem('tarazu_ad2') === '1'; } catch {}
   if (new URLSearchParams(location.search).has('ad')) seen = false;
   if (RM || seen) heroIn(); else playAd();
   onScroll();

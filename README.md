@@ -7,7 +7,7 @@
 ![no install](https://img.shields.io/badge/install-nothing-1e7a4c?style=for-the-badge&labelColor=1e2230)
 ![languages](https://img.shields.io/badge/Indian_languages-13-e3a51c?style=for-the-badge&labelColor=1e2230)
 ![tests](https://img.shields.io/badge/tests-55_passing-1e7a4c?style=for-the-badge&labelColor=1e2230)
-![3D](https://img.shields.io/badge/3D-raw_WebGL2-b07a1f?style=for-the-badge&labelColor=1e2230)
+![3D](https://img.shields.io/badge/3D-path_traced-b07a1f?style=for-the-badge&labelColor=1e2230)
 ![audit](https://img.shields.io/badge/khata-SHA--256_chain-c8412b?style=for-the-badge&labelColor=1e2230)
 
 **An AI assistant for kirana shops** · Retail & Local Markets track
@@ -90,7 +90,7 @@ GST rates are the GST 2.0 slabs in force since 22 September 2025 (most packaged 
 
 ## 🧑‍⚖️ Judge's 5-minute tour
 
-1. **Open the site.** The intro plays once: the shop's shutter rolls up into the 3D shop, the words land on a dholak beat (tap for sound), and the name is written. Any key or scroll skips it, or use `?ad=1` to replay.
+1. **Open the site.** The intro plays once: the shop's shutter rolls up into the shop, the words land on a dholak beat (tap for sound), and the name is written. Any key or scroll skips it, or use `?ad=1` to replay.
 2. **Move your mouse** over the hero: the brass tarazu leans toward the cursor and is tipped by the real balance, *udhaar out* vs *paid back*.
 3. **Scroll the four acts**: the camera moves to the phone and bahi, the shelves, the scale and the ledger; each panel shows live engine numbers.
 4. **Demo → Bolo khata**: tap an example, or speak (Chrome or Edge): *"maine 100 ka liya aur sirf 50 diya"*. Tarazu shows 100 − 50 = +₹50 and asks whose khata. Pick Ravi to see ₹2,400 → ₹2,450, then **Save**: two entries are chained, his score updates and the scale tips.
@@ -101,7 +101,7 @@ GST rates are the GST 2.0 slabs in force since 22 September 2025 (most packaged 
 9. **Switch the language** (top right) to हिन्दी, தமிழ், اردو (right-to-left), and Munim ji, the labels and the voice follow.
 
 <table><tr>
-<td><img src="docs/intro.jpg" alt="Intro over the 3D shop"/></td>
+<td><img src="docs/intro.jpg" alt="Intro over the shop"/></td>
 <td><img src="docs/hero.jpg" alt="Hero with the brass tarazu"/></td>
 </tr><tr>
 <td><img src="docs/bolo.jpg" alt="Bolo khata"/></td>
@@ -140,24 +140,18 @@ flowchart LR
 ## Under the hood
 
 - **One engine, everywhere**: `web/js/engine.js` holds pure functions with no network calls; the demo, the act panels, Munim ji and the tests all call the same code, so every number on screen is reproducible.
-- **A realistic 3D shop without libraries**: `web/js/scene.js` is a raw WebGL2 renderer that uses 12 realism techniques:
-  - procedural noise on every surface;
-  - bump-mapped wood, tiles, jute and plaster;
-  - roughness maps, including a freshly mopped wet patch on the floor;
-  - screen-space ambient occlusion;
-  - soft PCF shadows from a 2048 px shadow map;
-  - sunlit leaves on the tulsi pot (subsurface light);
-  - a planar reflection on the tiled floor;
-  - moving caustics under the glass jars;
-  - Fresnel rim light;
-  - morning sun beams ray-marched through the barred window;
-  - bloom on the bulbs;
-  - ACES tone mapping with a vignette and dither.
+- **A photoreal shop that runs on any laptop**: the kirana is modelled in code (`render/shop.py`) and path-traced offline with Blender Cycles. the browser only draws finished pictures as you scroll, so there is no heavy 3D to compile and an integrated GPU is enough. What makes it look real:
+  - procedural noise in every material, so no two planks match;
+  - bump-mapped wood, plaster, jute and hammered brass;
+  - roughness that varies across the brass and the polished counter;
+  - ambient occlusion, soft sun shadows and bounced light from path tracing;
+  - subsurface light in the marigolds, leaves and sweets;
+  - real reflections in the brass and the glass jars, with Fresnel edges;
+  - bloom on the brightest highlights, depth of field, and ACES 2.0 tone mapping.
 
-  One *hour* value drives the sun angle, colour, fog and exposure: the intro runs from 6:18 to 8:00 as the shutter lifts.
-- **A tarazu that really weighs**: a brass beam with finials, a pointer needle over a dial, rings, link chains and rimmed bowls. The beam is a damped spring that settles where the weights balance, each pan swings as a pendulum, and every saved entry drops a parcel (goods taken) or coins (money paid) that bounce and knock the beam. In the demo the same 3D scale docks next to the bill slip, so you watch your entry get weighed.
-- **Fast on ordinary laptops**: the 3D is created after the first paint and paused during the boot check, integrated GPUs (Intel UHD, Iris, Mali, Adreno) start at a lighter quality with a pixel budget, a governor lowers effects and then resolution if a frame takes over 30 ms, and rendering stops when the 3D is off screen. There's a simpler fallback for GPUs without float render targets, and the page still works with WebGL off.
-- **Motion**: magnetic buttons, 3D card tilt, cipher-decode headings, wipe-in sections, a sliding tab marker, the pilot timeline drawing itself, and a mini brass scale in the demo that drops a coin or a parcel on each saved entry.
+  Two of our usual twelve techniques are left out here: volumetric fog and caustics made each frame several times slower to render.
+- **A tarazu that really weighs**: the beam, pans, packets and coins are separate ray-traced parts moved live by `web/js/film.js`. The beam is a damped spring that settles where goods and money balance, each pan swings from its own hook, and whatever lands knocks the beam. The sentence you type in the hero goes through the real reader and onto the scale. When the customer pays in full, the beam comes level: *har hisaab, barabar*.
+- **Signs, not cards**: the page is the shop's painted wall, the four story panels are hand-painted enamel boards with the Hindi word on them, and the shop writes on white paper. Fonts are self-hosted (Rozha One, Hind; SIL Open Font License).
 - **Sound without files**: `web/js/audio.js` makes the shutter rattle, the dholak *dha/na* loop and the brass *ting* with WebAudio. The intro starts muted with a *Tap for sound* chip.
 - **13 languages**: `web/js/i18n.js` has a per-key English fallback, Urdu right-to-left, and speech in and out following the chosen language.
 - **Honest data**: the sample shop (`web/js/shop.js`) is seeded, so it looks the same on every visit, and is labelled as sample data everywhere.
@@ -183,7 +177,9 @@ web/js/understand.js the sentence reader + calculator (+ checks on AI output)
 web/js/engine.js     forecast · bharosa · reminders · hash chain · passbook
 api/understand.js    optional AI reader (Vercel function, keys server-side)
 web/js/shop.js       the sample shop (seeded)
-web/js/scene.js      3D shop + tarazu (raw WebGL2)
+web/js/film.js       scroll film + live tarazu
+web/film/            path-traced pictures of the shop
+render/              the 3D shop source (Blender Python) and picture packer
 web/js/demo.js       the four demo tabs
 web/js/munim.js      Munim ji assistant
 web/js/audio.js      generated sound

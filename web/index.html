@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tarazu · Har hisaab, barabar</title>
-<meta name="claude:search" content="Tarazu is a landing page and live demo for an AI assistant for Indian kirana shops. A shutter-lift intro opens onto a 3D shop counter with a brass weighing scale, then visitors try voice khata entry, restock ranges, customer credit scores and a tamper-proof ledger on a sample shop. Light, warm, cinematic style in 13 Indian languages.">
+<meta name="claude:search" content="Tarazu is a landing page and live demo for an AI assistant for Indian kirana shops. A shutter-lift intro opens onto a ray-traced shop counter with a live brass weighing scale that weighs any sentence typed into it, then visitors try voice khata entry, restock ranges, customer credit scores and a tamper-proof ledger on a sample shop. Light, warm, cinematic style in 13 Indian languages.">
 <meta name="description" content="Tarazu is an AI assistant for kirana shops: speak your khata in 13 Indian languages, restock with a likely range, see whose udhaar is safe, and keep a tamper-proof khata.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbf6ee'/%3E%3Cpath d='M12 24h40M32 14v36M20 50h24' stroke='%231e2230' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 38q6 8 12 0M46 38q6 8 12 0' stroke='%23b07a1f' stroke-width='4' fill='none'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rozha+One&family=Hind:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="preload" href="fonts/rozha-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="film/hero_plate.webp" as="image">
+<link rel="stylesheet" href="css/site.css?v=6">
 </head>
 <body class="locked">
 <a class="sr" href="#demo">Skip to the live demo</a>
@@ -19,7 +19,7 @@
     <svg class="boot-scale" viewBox="0 0 120 80" aria-hidden="true"><path d="M60 22v46M40 72h40" stroke="#1e2230" stroke-width="4" stroke-linecap="round"/><g class="beam"><path d="M18 22h84" stroke="#1e2230" stroke-width="4" stroke-linecap="round"/><path d="M8 44q10 10 20 0M92 44q10 10 20 0" stroke="#b07a1f" stroke-width="4" fill="none"/><path d="M18 22 10 44M18 22l8 22M102 22l-8 22M102 22l8 22" stroke="#b07a1f" stroke-width="1.5"/></g></svg>
     <div class="boot-n"><span id="bootN">00</span>%</div>
     <div class="boot-bar"><i id="bootBar"></i></div>
-    <div class="mono note" id="bootMsg">checking the khata, entry by entry</div>
+    <div class="note" id="bootMsg">checking the khata, entry by entry</div>
   </div>
 </div>
 
@@ -51,35 +51,29 @@
 </nav>
 
 <div id="stage" aria-hidden="true"><canvas id="c"></canvas></div>
-<div class="pan-tag l hide" id="tagL">Udhaar out <b id="tagLv">₹0</b></div>
-<div class="pan-tag r hide" id="tagR">Paid back <b id="tagRv">₹0</b></div>
+<div class="pan-tag l hide" id="tagL">Goods <b id="tagLv">₹100</b></div>
+<div class="pan-tag r hide" id="tagR">Paid <b id="tagRv">₹50</b></div>
 
 <main>
   <section class="hero" id="home">
-    <div class="hero-wm" aria-hidden="true">तराज़ू</div>
-    <div class="hero-card reveal">
-      <div class="kicker mono" data-i18n="kicker">AI for kirana shops · 13 Indian languages</div>
-      <h1><span class="b">Tarazu.</span><br><span data-i18n="bolo_bas">Bolo, bas.</span></h1>
-      <p class="sub"><span data-i18n="hero_sub2">Speak your khata in your own language. Tarazu writes it, checks it, tells you what to restock and whose udhaar is safe, and turns your khata into a passbook a bank can trust.</span> <b class="tg" data-i18n="tagline">Har hisaab, barabar.</b></p>
-      <div class="cta"><a class="btn brass mag" href="#demo" data-i18n="cta_try">Try the live demo</a><a class="btn ghost mag" href="#how" data-i18n="cta_how">See how it works</a></div>
-      <ol class="habit">
-        <li><b>1</b><span><em data-i18n="h1t">Bolo</em><small data-i18n="h1s">10 seconds, any language</small></span></li>
-        <li><b>2</b><span><em data-i18n="h2t">Pakka</em><small data-i18n="h2s">checked, read back, chained</small></span></li>
-        <li><b>3</b><span><em data-i18n="h3t">Bharosa</em><small data-i18n="h3s">your khata becomes your credit</small></span></li>
-      </ol>
-      <div class="stats">
-        <div class="stat"><b data-count="1.4" data-dec="1">0</b><span>crore kirana shops in India · <a href="https://www.tribuneindia.com/news/business/india-prepares-for-digidukaan-expansion-to-digitise-1-4-crore-kirana-stores/" target="_blank" rel="noopener">DPIIT</a></span></div>
-        <div class="stat"><b><span data-count="91">0</span>%</b><span>of grocery sales go through them · <a href="https://www.clickpost.ai/blog/kirana-vs-quick-commerce-india" target="_blank" rel="noopener">Redseer</a></span></div>
-        <div class="stat"><b><span data-count="30">0</span>%+</b><span>of a shop's revenue comes from udhaar buyers · <a href="https://wheelerblog.london.edu/between-trust-and-trade-on-informal-credit-networks-in-india-2/" target="_blank" rel="noopener">LBS</a></span></div>
-      </div>
+    <div class="hero-card">
+      <h1>Tarazu. <span data-i18n="bolo_bas">Bolo, bas.</span></h1>
+      <p class="sub" data-i18n="hero_sub2">Say it the way you say it in the shop. Tarazu does the hisaab, keeps the khata, and tells you what to restock and whose udhaar is safe.</p>
+      <form class="weigh" id="weigh">
+        <label for="weighIn">Say or type a sale, and watch it get weighed</label>
+        <div class="weigh-row"><button type="button" class="weigh-mic" id="weighMic" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <input type="text" id="weighIn" value="maine 100 ka liya aur sirf 50 diya" autocomplete="off" spellcheck="false"><button class="btn" id="weighGo">Weigh it</button></div>
+        <p class="weigh-out" id="weighOut" role="status"></p>
+        <div class="weigh-ex" id="weighEx"></div>
+      </form>
     </div>
   </section>
 
   <div id="features">
-  <section class="act" data-act="1"><div class="act-wm" aria-hidden="true">बोलो</div>
-    <div class="panel reveal tilt">
-      <div class="mono n">Act 01</div>
-      <h2 class="scr" data-i18n="a1">Bolo khata</h2>
+  <section class="act" data-act="1">
+    <div class="panel">
+      <div class="painted" lang="hi" aria-hidden="true">बोलो</div>
+      <h2 data-i18n="a1">Bolo khata</h2>
       <p data-i18n="a1s">Say it like you say it. Tarazu writes it.</p>
       <div class="live">
         <div class="quote">“Ravi ne paanch sau ka saman liya, sau ka wapas kiya, aur sirf dedh sau diye”</div>
@@ -87,30 +81,30 @@
         <div class="kv"><span>Bill (500 − 100 returned)</span><b id="a1b">…</b></div>
         <div class="kv"><span>Paid</span><b id="a1p">…</b></div>
         <div class="kv"><span>Udhaar added</span><b id="a1a">…</b></div>
-        <p class="note">Tarazu reads the whole sentence: who took, who paid, returns, discounts, "aadha", "poora", "50 kam", "pichla udhaar", rates like "46 rupaye kilo", numbers in words and any script. Then it does the maths itself and shows every step. If something is missing, it asks; it never guesses an amount.</p>
+        <p class="note">It reads the whole sentence: returns, "aadha", "50 kam", "46 rupaye kilo", numbers in words, any Indian script. If something is missing, it asks. It never guesses an amount.</p>
       </div>
     </div>
   </section>
-  <section class="act r" data-act="2"><div class="act-wm" aria-hidden="true">स्टॉक</div>
-    <div class="panel reveal tilt">
-      <div class="mono n">Act 02</div>
-      <h2 class="scr" data-i18n="a2">Stock, as a range</h2>
+  <section class="act r" data-act="2">
+    <div class="panel">
+      <div class="painted" lang="hi" aria-hidden="true">स्टॉक</div>
+      <h2 data-i18n="a2">Stock, as a range</h2>
       <p data-i18n="a2s">Not "order 4". "You will sell 91 to 108, order 4 to be safe."</p>
       <div class="live" id="a2live"></div>
     </div>
   </section>
-  <section class="act" data-act="3"><div class="act-wm" aria-hidden="true">भरोसा</div>
-    <div class="panel reveal tilt">
-      <div class="mono n">Act 03</div>
-      <h2 class="scr" data-i18n="a3">Bharosa score</h2>
+  <section class="act" data-act="3">
+    <div class="panel">
+      <div class="painted" lang="hi" aria-hidden="true">भरोसा</div>
+      <h2 data-i18n="a3">Bharosa score</h2>
       <p data-i18n="a3s">Whose udhaar is safe, and why, in plain words.</p>
       <div class="live" id="a3live"></div>
     </div>
   </section>
-  <section class="act r" data-act="4"><div class="act-wm" aria-hidden="true">पक्का</div>
-    <div class="panel reveal tilt">
-      <div class="mono n">Act 04</div>
-      <h2 class="scr" data-i18n="a4">Pakka khata</h2>
+  <section class="act r" data-act="4">
+    <div class="panel">
+      <div class="painted" lang="hi" aria-hidden="true">पक्का</div>
+      <h2 data-i18n="a4">Pakka khata</h2>
       <p data-i18n="a4s">A khata that shows if anyone edits it, and a passbook for your bank.</p>
       <div class="live" id="a4live"></div>
     </div>
@@ -118,25 +112,16 @@
   </div>
 
   <section class="sec" id="demo">
-    <div class="sec-h"><h2 class="scr" data-i18n="demo_t">Try it on a sample shop</h2><p>Everything below runs in your browser on a made-up shop, <b>Laxmi Kirana, Vile Parle</b>. Speak or type an entry, change an order, send a reminder, try to tamper with the khata.</p></div>
+    <div class="sec-h"><h2 data-i18n="demo_t">Try it on a sample shop</h2><p>One day at a made-up shop, from the first WhatsApp order to closing the galla. It all runs in your browser, so try to break it.</p></div>
     <div class="wrap demo">
-      <div class="demo-top">
-        <div class="shopname">Laxmi Kirana <small>Vile Parle East · sample data</small></div>
-        <div class="daystrip" aria-hidden="true"><span>☀ Subah: orders, supplier bill</span><span>◐ Din: bolo, paisa aaya?</span><span>☾ Raat: galla, GST</span></div>
-        
-        <div class="tabs" role="tablist"><span class="tab-ind" id="tabInd"></span>
-          <button class="tab" role="tab" aria-selected="true" data-tab="bolo" data-i18n="tab_bolo">Bolo khata</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="orders" data-i18n="tab_orders">Orders</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="paisa" data-i18n="tab_paisa">Paisa aaya?</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="stock" data-i18n="tab_stock">Stock</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="bill" data-i18n="tab_bill">Supplier bill</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="udhaar" data-i18n="tab_udhaar">Udhaar</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="galla" data-i18n="tab_galla">Galla closing</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="pakka" data-i18n="tab_pakka">Pakka khata</button>
-        </div>
-        <select id="demoLang" aria-label="Language"></select>
+      <div class="demo-top"><div class="shopname">Laxmi Kirana <small>Vile Parle East, sample data</small></div><select id="demoLang" aria-label="Language"></select></div>
+      <div class="demo-body">
+      <div class="tabs" role="tablist" aria-label="The shop's day">
+        <div class="tabgrp"><span>Subah</span><button class="tab" role="tab" aria-selected="false" data-tab="orders" data-i18n="tab_orders">Orders</button><button class="tab" role="tab" aria-selected="false" data-tab="bill" data-i18n="tab_bill">Supplier bill</button><button class="tab" role="tab" aria-selected="false" data-tab="stock" data-i18n="tab_stock">Stock</button></div>
+        <div class="tabgrp"><span>Din</span><button class="tab" role="tab" aria-selected="true" data-tab="bolo" data-i18n="tab_bolo">Bolo khata</button><button class="tab" role="tab" aria-selected="false" data-tab="paisa" data-i18n="tab_paisa">Paisa aaya?</button><button class="tab" role="tab" aria-selected="false" data-tab="udhaar" data-i18n="tab_udhaar">Udhaar</button></div>
+        <div class="tabgrp"><span>Raat</span><button class="tab" role="tab" aria-selected="false" data-tab="galla" data-i18n="tab_galla">Galla closing</button><button class="tab" role="tab" aria-selected="false" data-tab="pakka" data-i18n="tab_pakka">Pakka khata</button></div>
       </div>
-
+      <div class="panes">
       <div class="pane on" id="p-bolo" role="tabpanel">
         <div class="grid2">
           <div class="card">
@@ -147,7 +132,7 @@
             <div class="row" style="margin-top:8px"><button class="btn sm" id="readIt">Read this line</button><span class="note">Voice needs Chrome or Edge; typing always works.</span></div>
             <div class="examples" id="examples"></div>
           </div>
-          <div class="rcol"><div class="scale-slot" id="scaleSlot"><span>Live tarazu · every entry is weighed here</span></div><div class="card parchi" id="entryCard"><h3>What Tarazu understood</h3><p class="note">Speak or pick an example on the left.</p></div></div>
+          <div class="rcol"><div class="scale-slot"><canvas id="dockC" aria-hidden="true"></canvas></div><div class="card parchi" id="entryCard"><h3>What Tarazu understood</h3><p class="note">Speak or pick an example on the left.</p></div></div>
         </div>
       </div>
 
@@ -227,30 +212,36 @@
         </div>
         <div class="card" id="gstCard" style="margin-top:16px"></div>
       </div>
+      </div></div>
     </div>
+  </section>
+
+  <section class="facts" aria-label="Why it matters">
+    <div class="fact"><b>1.4 crore</b><p>kirana shops in India, most of them running on paper and memory. <a href="https://www.tribuneindia.com/news/business/india-prepares-for-digidukaan-expansion-to-digitise-1-4-crore-kirana-stores/" target="_blank" rel="noopener">DPIIT</a></p></div>
+    <div class="fact"><b>91%</b><p>of the country's grocery sales still go through them. <a href="https://www.clickpost.ai/blog/kirana-vs-quick-commerce-india" target="_blank" rel="noopener">Redseer</a></p></div>
+    <div class="fact"><b>30%+</b><p>of a shop's revenue comes from people who buy on udhaar. <a href="https://wheelerblog.london.edu/between-trust-and-trade-on-informal-credit-networks-in-india-2/" target="_blank" rel="noopener">London Business School</a></p></div>
   </section>
 
   <section class="sec" id="how">
-    <div class="sec-h"><h2 class="scr" data-i18n="nav_how">How it works</h2><p>Rules and maths make every decision. AI only listens and reads, and anything it isn't sure of becomes a question, never a guess.</p></div>
+    <div class="sec-h"><h2 data-i18n="nav_how">How it works</h2><p>Rules and maths make every decision. AI only listens and reads, and anything it isn't sure of becomes a question, never a guess.</p></div>
     <div class="wrap">
       <div class="steps">
-        <div class="step tilt"><i class="ico"><svg viewBox="0 0 48 48"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14"/></svg></i><h3>Speak</h3><p>The owner says a line in any of 13 languages, or types it. Voice runs on the phone's own speech engine.</p><div class="who">Speech to text</div></div>
-        <div class="step tilt"><i class="ico"><svg viewBox="0 0 48 48"><path d="M10 6h28v36l-4-3-4 3-4-3-4 3-4-3-4 3-4-3z"/><path d="M16 15h16M16 21h16M16 27h10"/></svg></i><h3>Understand</h3><p>Tarazu finds the customer, udhaar or payment, amount and items, including numbers said as words, and reads it back.</p><div class="who">Rules first, AI as a checked helper</div></div>
-        <div class="step tilt"><i class="ico"><svg viewBox="0 0 48 48"><rect x="6" y="18" width="14" height="12" rx="6"/><rect x="28" y="18" width="14" height="12" rx="6"/><path d="M18 24h12"/></svg></i><h3>Write it pakka</h3><p>The entry joins a chain of fingerprints, so the khata can't be quietly edited later.</p><div class="who">SHA-256 hash chain</div></div>
-        <div class="step tilt"><i class="ico"><svg viewBox="0 0 48 48"><path d="M24 8v32M14 42h20M8 14h32"/><path d="M8 14l-5 12h10zM40 14l-5 12h10z"/></svg></i><h3>Decide</h3><p>Stock ranges, Bharosa scores, polite reminders at allowed hours, and a passbook a bank can read.</p><div class="who">Explainable maths</div></div>
+        <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14"/></svg></i><h3>Speak</h3><p>The owner says a line in any of 13 languages, or types it. Voice runs on the phone's own speech engine.</p><div class="who">Speech to text</div></div>
+        <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><path d="M10 6h28v36l-4-3-4 3-4-3-4 3-4-3-4 3-4-3z"/><path d="M16 15h16M16 21h16M16 27h10"/></svg></i><h3>Understand</h3><p>Tarazu finds the customer, udhaar or payment, amount and items, including numbers said as words, and reads it back.</p><div class="who">Rules first, AI as a checked helper</div></div>
+        <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><rect x="6" y="18" width="14" height="12" rx="6"/><rect x="28" y="18" width="14" height="12" rx="6"/><path d="M18 24h12"/></svg></i><h3>Write it pakka</h3><p>The entry joins a chain of fingerprints, so the khata can't be quietly edited later.</p><div class="who">SHA-256 hash chain</div></div>
+        <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><path d="M24 8v32M14 42h20M8 14h32"/><path d="M8 14l-5 12h10zM40 14l-5 12h10z"/></svg></i><h3>Decide</h3><p>Stock ranges, Bharosa scores, polite reminders at allowed hours, and a passbook a bank can read.</p><div class="who">Explainable maths</div></div>
       </div>
-      <div class="flowline" aria-hidden="true"></div>
-    </div>
+          </div>
   </section>
 
   <section class="sec" id="pilot">
-    <div class="sec-h"><h2 class="scr">How we'll prove it</h2><p>No results yet. This is the pilot we will run, and the numbers that decide if Tarazu works. If it doesn't beat the paper khata, we stop and change it.</p></div>
+    <div class="sec-h"><h2>How we'll prove it</h2><p>No results yet. This is the pilot we will run, and the numbers that decide if Tarazu works. If it doesn't beat the paper khata, we stop and change it.</p></div>
     <div class="wrap">
       <div class="pilot">
         <svg class="pline" viewBox="-70 0 1140 150" role="img" aria-label="Pilot timeline: weeks 0 to 10">
           <line x1="40" y1="70" x2="960" y2="70" stroke="#d9cab2" stroke-width="4" stroke-linecap="round"/>
           <line class="pfill" x1="40" y1="70" x2="960" y2="70" stroke="#b07a1f" stroke-width="4" stroke-linecap="round"/>
-          <g font-family="Space Grotesk" font-size="15" font-weight="700" fill="#1e2230">
+          <g font-family="Hind" font-size="15" font-weight="700" fill="#1e2230">
             <circle cx="40" cy="70" r="9" fill="#1e2230"/><text x="40" y="40" text-anchor="middle">Week 0</text><text x="40" y="108" text-anchor="middle" font-weight="500" font-size="13" fill="#454a5c">Recruit 30 kiranas</text><text x="40" y="126" text-anchor="middle" font-weight="500" font-size="13" fill="#454a5c">Vile Parle + Andheri E</text>
             <circle cx="300" cy="70" r="9" fill="#1e7a4c"/><text x="300" y="40" text-anchor="middle">Weeks 1–4</text><text x="300" y="108" text-anchor="middle" font-weight="500" font-size="13" fill="#454a5c">Group A (15) uses Tarazu</text><text x="300" y="126" text-anchor="middle" font-weight="500" font-size="13" fill="#454a5c">Group B (15) keeps paper</text>
             <circle cx="560" cy="70" r="9" fill="#e3a51c"/><text x="560" y="40" text-anchor="middle">Week 4</text><text x="560" y="108" text-anchor="middle" font-weight="500" font-size="13" fill="#454a5c">Compare A vs B</text><text x="560" y="126" text-anchor="middle" font-weight="500" font-size="13" fill="#454a5c">Stop rule checked</text>
@@ -259,19 +250,19 @@
           </g>
         </svg>
         <div class="metrics">
-          <div class="card tilt"><h3>Udhaar recovered</h3><p>Share of udhaar paid back within 30 days, Group A vs B.</p><div class="mono note">Primary measure</div></div>
-          <div class="card tilt"><h3>Days to recover</h3><p>Median days from udhaar to payment, before vs after.</p><div class="mono note">From the chained khata</div></div>
-          <div class="card tilt"><h3>Stock-out days</h3><p>Days a top-20 item ran out before the supplier came.</p><div class="mono note">From closing voice notes</div></div>
-          <div class="card tilt"><h3>Minutes on the khata</h3><p>Owner's time per day on writing and totting up.</p><div class="mono note">Timed in week 1 and 4</div></div>
-          <div class="card tilt"><h3>Entry accuracy</h3><p>Spoken entries saved without a correction, per language.</p><div class="mono note">Logged, every entry</div></div>
-          <div class="card tilt stop"><h3>Stop rule</h3><p>If recovery isn't better in Group A by week 4, or accuracy is under 90% in any language, we pause and fix before Group B starts.</p></div>
+          <div class="card"><h3>Udhaar recovered</h3><p>Share of udhaar paid back within 30 days, Group A vs B.</p><div class="note">Primary measure</div></div>
+          <div class="card"><h3>Days to recover</h3><p>Median days from udhaar to payment, before vs after.</p><div class="note">From the chained khata</div></div>
+          <div class="card"><h3>Stock-out days</h3><p>Days a top-20 item ran out before the supplier came.</p><div class="note">From closing voice notes</div></div>
+          <div class="card"><h3>Minutes on the khata</h3><p>Owner's time per day on writing and totting up.</p><div class="note">Timed in week 1 and 4</div></div>
+          <div class="card"><h3>Entry accuracy</h3><p>Spoken entries saved without a correction, per language.</p><div class="note">Logged, every entry</div></div>
+          <div class="card stop"><h3>Stop rule</h3><p>If recovery isn't better in Group A by week 4, or accuracy is under 90% in any language, we pause and fix before Group B starts.</p></div>
         </div>
       </div>
     </div>
   </section>
 
   <section class="sec" id="faq">
-    <div class="sec-h"><h2 class="scr" data-i18n="nav_faq">FAQ</h2><p>Straight answers, including what's not built yet.</p></div>
+    <div class="sec-h"><h2 data-i18n="nav_faq">FAQ</h2><p>Straight answers, including what's not built yet.</p></div>
     <div class="wrap">
       <div class="honest" style="margin-bottom:24px">
         <div class="card"><h3>Working in this demo</h3><ul class="y"><li>Voice and typed khata in 13 languages, numbers in words and in every Indian script</li><li>Restock ranges with a festival lift and a buy-more-or-less chooser</li><li>Bharosa score with reasons, safe udhaar limit, reminder in the customer's language</li><li>Quiet hours and weekly caps on reminders</li><li>Tamper-proof khata, CSV export, shop passbook score</li><li>WhatsApp and voice-note orders turned into a packing list and a bill, with stock checked</li><li>"Paisa aaya?": payment screenshots checked against the bank's own messages (edited, old, fake, pending, PIN and collect-request tricks)</li><li>Supplier orders grouped by supplier, in their language</li><li>Supplier bill → stock, with total check and margin per item (photo reading via Tesseract.js)</li><li>Night galla closing that traces a cash gap to the entry behind it</li><li>GST on every bill and the month's figures for composition or regular GST</li><li>Munim ji assistant answering from the shop's own numbers</li></ul></div>
@@ -293,9 +284,9 @@
 
 <footer>
   <div class="wrap">
-    <div><b style="font:800 20px var(--disp)">Tarazu</b> · तराज़ू · <span data-i18n="tagline">Har hisaab, barabar.</span></div>
+    <div><b >Tarazu</b> · तराज़ू · <span data-i18n="tagline">Har hisaab, barabar.</span></div>
     <div>Sample data: every shop, customer, phone number and amount in this demo is made up. Sources: <a href="https://www.tribuneindia.com/news/business/india-prepares-for-digidukaan-expansion-to-digitise-1-4-crore-kirana-stores/" target="_blank" rel="noopener">1.4 crore kirana stores (DPIIT/ONDC, Jun 2026)</a> · <a href="https://www.clickpost.ai/blog/kirana-vs-quick-commerce-india" target="_blank" rel="noopener">~91% of grocery sales (Redseer, Jan 2026)</a> · <a href="https://wheelerblog.london.edu/between-trust-and-trade-on-informal-credit-networks-in-india-2/" target="_blank" rel="noopener">udhaar buyers bring 30%+ of revenue (London Business School)</a>.</div>
-    <div>Retail &amp; Local Markets track · Not affiliated with WhatsApp, Meta, NPCI or any bank.</div>
+    <div>Retail &amp; Local Markets track. Not affiliated with WhatsApp, Meta, NPCI or any bank.</div>
   </div>
 </footer>
 
@@ -318,6 +309,6 @@
   </button>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>

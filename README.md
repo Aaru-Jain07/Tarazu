@@ -20,7 +20,7 @@
 
 India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.tribuneindia.com/news/business/india-prepares-for-digidukaan-expansion-to-digitise-1-4-crore-kirana-stores/)), and they handle about **91% of grocery sales** ([Redseer via ClickPost](https://www.clickpost.ai/blog/kirana-vs-quick-commerce-india)). Most still run on memory and a paper bahi. Udhaar matters most: in one study only about 12% of a shop's customers bought on credit in a month, but they brought in **over 30% of its revenue** ([London Business School](https://wheelerblog.london.edu/between-trust-and-trade-on-informal-credit-networks-in-india-2/)).
 
-**Tarazu** (तराज़ू, the shop's weighing scale) lets the owner run all of that by voice:
+**Tarazu** (तराज़ू, the shop's weighing scale) turns it into one habit: **Bolo, bas.** Speak the khata in your language; Tarazu writes it, checks it, tells you what to restock and whose udhaar is safe, and turns the khata into a passbook a bank can trust.
 
 | | What it does | How |
 |---|---|---|
@@ -28,7 +28,24 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 | 📦 **Stock, as a range** | *"You'll sell 91 to 108 kg of sugar before the supplier's next visit; order 4 bags to plan, 4 to be safe"* | Weekday rhythm + 400 bootstrap simulations of the last 8 weeks, festival lift (Christmas, Sankranti, Eid, Holi), a buy-more-or-less chooser that explains sell-out vs leftover risk |
 | 🤝 **Bharosa score** | Each customer's 0–100 udhaar trust score with every point explained, a safe limit, and a polite reminder in *their* language | Repayment ratio, days to clear, promises kept, tenure, current load. Reminders only 9 AM to 9 PM, max twice a week, 3 days apart, never on festivals, only after the owner taps |
 | 🔒 **Pakka khata** | Change one old entry and the khata shows it at once; a **Dukaan passbook** (300–900) a bank or NBFC can read | SHA-256 hash chain (each entry includes the last one's fingerprint), CSV export, passbook shared only when the owner switches it on |
+| ❓ **Why this number?** | Tap *why?* next to a stock range, a Bharosa score or the passbook score and see every input and the rule | The same engine values, shown as a worked sum |
 | 🤖 **Munim ji** | A robot munim who asks first, then answers *"whose udhaar is pending?"*, *"what should I restock?"* by text or voice | Answers only from the engine's numbers; off-topic questions get "I only talk about this shop" |
+
+## 🧪 How we'll prove it (pilot plan, no results yet)
+
+30 kiranas in Vile Parle and Andheri East. Weeks 1–4: 15 shops use Tarazu, 15 keep paper. Week 4: compare. Weeks 5–8: the second group switches on, so nobody is left out. Week 10: passbooks go to one NBFC partner.
+
+| Measure | Source |
+|---|---|
+| Udhaar paid back within 30 days (primary) | the chained khata |
+| Median days from udhaar to payment | the chained khata |
+| Stock-out days for the top 20 items | closing voice notes |
+| Owner's minutes a day on the khata | timed in weeks 1 and 4 |
+| Spoken entries saved without correction, per language | logged on every entry |
+
+**Stop rule:** if recovery isn't better in the Tarazu group by week 4, or entry accuracy is under 90% in any language, we pause and fix before the second group starts.
+
+<img src="docs/pilot.jpg" alt="Pilot plan section"/>
 
 ## 🧑‍⚖️ Judge's 5-minute tour
 
@@ -82,7 +99,22 @@ flowchart LR
 ## Under the hood
 
 - **One engine, everywhere**: `web/js/engine.js` holds pure functions with no network calls; the demo, the act panels, Munim ji and the tests all call the same code, so every number on screen is reproducible.
-- **3D without libraries**: `web/js/scene.js` is a small raw WebGL2 renderer with procedural wood, jute, tile and brass shading, a sprung scale beam, scroll-driven camera keys and a paused loop when off-screen. If WebGL is off, the page still works.
+- **A realistic 3D shop without libraries**: `web/js/scene.js` is a raw WebGL2 renderer that uses 12 realism techniques:
+  - procedural noise on every surface;
+  - bump-mapped wood, tiles, jute and plaster;
+  - roughness maps, including a freshly mopped wet patch on the floor;
+  - screen-space ambient occlusion;
+  - soft PCF shadows from a 2048 px shadow map;
+  - sunlit leaves on the tulsi pot (subsurface light);
+  - a planar reflection on the tiled floor;
+  - moving caustics under the glass jars;
+  - Fresnel rim light;
+  - morning sun beams ray-marched through the barred window;
+  - bloom on the bulbs;
+  - ACES tone mapping with a vignette and dither.
+
+  One *hour* value drives the sun angle, colour, fog and exposure: the intro runs from 6:18 to 8:00 as the shutter lifts. Quality steps down automatically on slow devices, there's a simpler fallback for GPUs without float render targets, and the page still works with WebGL off.
+- **Motion**: magnetic buttons, 3D card tilt, cipher-decode headings, wipe-in sections, a sliding tab marker, the pilot timeline drawing itself, and a mini brass scale in the demo that drops a coin or a parcel on each saved entry.
 - **Sound without files**: `web/js/audio.js` makes the shutter rattle, the dholak *dha/na* loop and the brass *ting* with WebAudio. The intro starts muted with a *Tap for sound* chip.
 - **13 languages**: `web/js/i18n.js` has a per-key English fallback, Urdu right-to-left, and speech in and out following the chosen language.
 - **Honest data**: the sample shop (`web/js/shop.js`) is seeded, so it looks the same on every visit, and is labelled as sample data everywhere.
@@ -109,6 +141,7 @@ web/js/demo.js       the four demo tabs
 web/js/munim.js      Munim ji assistant
 web/js/audio.js      generated sound
 web/js/i18n.js       13 languages
+web/js/motion.js     magnetic buttons, tilt, decode headings, why-popovers
 tests/               node --test engine tests
 dev_server.py        zero-install local server
 ```

@@ -4,8 +4,9 @@ import { parseEntry, forecastRange, orderAdvice, bharosa, chain, verify, passboo
 import { SHOP, CATALOGUE, STOCK, CUSTOMERS, LEDGER, MONTHS } from './shop.js';
 import { unlock, SFX, score, BEAT, setMuted, isMuted } from './audio.js';
 import { createScene } from './scene.js';
-import { initDemo, state, shopUdhaar } from './demo.js';
+import { initDemo, state, shopUdhaar, miniScale } from './demo.js';
 import { initMunim } from './munim.js';
+import { initMotion } from './motion.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,7 +42,7 @@ const AD_BEATS = 36;
 async function playAd() {
   const ad = $('#ad'); let skipped = false, soundOn = false, t0 = 0, raf = 0;
   ad.hidden = false; document.body.classList.add('ad-on');
-  const end = () => { if (skipped) return; skipped = true; cancelAnimationFrame(raf); ad.style.transition = 'opacity .6s'; ad.style.opacity = 0; document.body.classList.remove('ad-on'); setTimeout(() => { ad.hidden = true; ad.style.opacity = ''; }, 600); heroIn(); try { sessionStorage.setItem('tarazu_ad', '1'); } catch {} };
+  const end = () => { if (skipped) return; skipped = true; cancelAnimationFrame(raf); ad.style.transition = 'opacity .6s'; ad.style.opacity = 0; document.body.classList.remove('ad-on'); scene?.setHour(8.6); setTimeout(() => { ad.hidden = true; ad.style.opacity = ''; }, 600); heroIn(); try { sessionStorage.setItem('tarazu_ad', '1'); } catch {} };
   $('#adSkip').onclick = e => { e.stopPropagation(); end(); };
   const startSound = () => { if (soundOn) return; const c = unlock(); if (!c) return; soundOn = true; setMuted(false); $('#adSound').classList.remove('pulse'); $('#adSound').textContent = '♪'; const el = (performance.now() - t0) / 1000;
     const startBeat = Math.ceil(el / (BEAT / 2)); score(c.currentTime + (startBeat * BEAT / 2 - el), AD_BEATS * 2 - startBeat); if (el < 4 * BEAT) SFX.shutter(c.currentTime + (4 * BEAT - el)); };
@@ -64,6 +65,7 @@ async function playAd() {
     const b = (performance.now() - t0) / 1000 / BEAT;
     const i = AD_WORDS.findLastIndex(w => b >= w.at); if (i !== shown && i >= 0) show(i);
     if (b >= 4 && !$('#shutter').classList.contains('up')) { $('#shutter').classList.add('up'); ad.classList.add('open'); $('.dawn').style.opacity = 0; $('#adShop').classList.add('on'); ad.style.background = 'transparent'; }
+    scene?.setHour(6.3 + Math.min(1, Math.max(0, (b - 3) / 26)) * 1.7, true);
     if (b >= 4) scene?.setProgress(Math.min(1, (b - 4) / 30) * 0.15);
     if (b >= 32 && !$('#adEnd').classList.contains('on')) { $('#adEnd').classList.add('on'); word.classList.add('leave'); stat.classList.remove('on'); if (soundOn) setTimeout(() => SFX.ting(), 1700); }
     if (b >= AD_BEATS + 3) { end(); return; }
@@ -123,6 +125,7 @@ function fillActs() {
   initDemo({ onChange: () => { fillActs(); scene?.pulse(); }, toast });
   fillActs();
   initMunim({ toast });
+  const motion = initMotion(); onLang(() => setTimeout(motion.place, 30));
   await boot(); clearTimeout(failsafe); document.body.classList.add('done');
   let seen = false; try { seen = sessionStorage.getItem('tarazu_ad') === '1'; } catch {}
   if (new URLSearchParams(location.search).has('ad')) seen = false;

@@ -58,6 +58,20 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 
 **38 sentence tests** (`tests/understand.test.mjs`) cover Hinglish, Hindi, Marathi and English, first person, two customers in one line, returns, discounts, rates, half, full, less, more, old udhaar, and a wrong remainder.
 
+## 🌅 One app for the whole day of the shop
+
+| When | What Tarazu does | Try it in the demo |
+|---|---|---|
+| Morning | **WhatsApp and voice-note orders** become a packing list and a bill: items matched to the shop's list, "2 kilo cheeni" priced per pack, stock checked, khata/cash/UPI picked up from the message, and a reply ready to send. | *Orders* tab |
+| Morning | **Supplier's bill → stock**: a photo of the wholesaler's bill is read (Tesseract.js, in the browser), every line matched, HSN codes skipped, the total checked against the lines, and the margin on each item shown before it goes into stock. | *Supplier bill* tab |
+| Morning | **Supplier orders**: the restock choices, grouped by who supplies them, written in each supplier's language, opened in WhatsApp. | *Stock* tab |
+| All day | **Bolo khata**: say the entry, Tarazu does the maths. | *Bolo khata* tab |
+| All day | **"Paisa aaya?"**: a payment screenshot is checked against the bank's own "money received" messages. Catches edited amounts, old screenshots shown again, fake-payment apps, pending payments, "accept my request" (a collect request that takes money out) and "enter your PIN to receive". | *Paisa aaya?* tab |
+| Night | **Galla closing**: say what's in the drawer ("galle mein chaar hazaar do sau nabbe hai") or count the notes; Tarazu works out what should be there and points to the entry behind any gap. The close is chained into the khata. | *Galla closing* tab |
+| Month end | **GST**: every bill carries its GST (tax invoice, bill of supply for composition shops, or a cash memo), and the month's figures are ready: composition tax at 1% of taxable sales with the CMP-08 and GSTR-4 dates, or GST collected minus GST on purchases with the GSTR-1 and GSTR-3B dates. It prepares the figures; it does not file. | *Pakka khata* tab |
+
+GST rates are the GST 2.0 slabs in force since 22 September 2025 (most packaged groceries 5%, milk, salt and loose gud 0%, cold drinks 40%). The engines for all of this are pure functions in `web/js/dukaan.js` with their own tests in `tests/dukaan.test.mjs`.
+
 ## 🧪 How we'll prove it (pilot plan, no results yet)
 
 30 kiranas in Vile Parle and Andheri East. Weeks 1–4: 15 shops use Tarazu, 15 keep paper. Week 4: compare. Weeks 5–8: the second group switches on, so nobody is left out. Week 10: passbooks go to one NBFC partner.
@@ -101,7 +115,7 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 
 ```bash
 python dev_server.py          # opens http://localhost:8000, nothing to install
-npm test                      # 55 tests: engine + sentence reader (Node 20+)
+npm test                      # 64 tests: engine, sentence reader, orders, payments, galla, GST, bills (Node 20+)
 ```
 
 Deploy: import the repo on Vercel; `vercel.json` serves `web/` as a static site. No keys and no backend needed.
@@ -156,7 +170,7 @@ flowchart LR
 | Stock ranges, festival lift, order chooser, supplier WhatsApp draft | Automatic WhatsApp sending (the owner taps send) |
 | Bharosa score, safe limit, reminders in 13 languages with contact rules | Reading bill photos |
 | Hash-chained khata, tamper demo, CSV export, passbook score | A bank or NBFC partner for the passbook |
-| Sentence reader with step-by-step maths, 55 tests | |
+| Sentence reader with step-by-step maths; orders, payment check, galla, GST and bill reader; 64 tests | |
 | Optional AI reader, numbers checked (needs a free key) | |
 | Munim ji answering from the engine | |
 

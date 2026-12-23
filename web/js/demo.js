@@ -4,6 +4,8 @@ import { understand, verifyAI, forecastRange, orderAdvice, bharosa, reminderAllo
 import { SHOP, CATALOGUE, STOCK, CUSTOMERS, LEDGER, MONTHS, SHOP_UDHAAR_90D } from './shop.js';
 import { SFX, unlock } from './audio.js';
 import { whyBtn } from './motion.js';
+import { initDay } from './day.js';
+import { DAY } from './shop.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
@@ -13,6 +15,7 @@ const S = { ledger: [], chained: [], tampered: false, given: 0, back: 0, custome
 S.given = S.customers.reduce((s, c) => s + c.history.filter(h => h.type === 'credit').reduce((a, h) => a + h.amount, 0), 0);
 S.back = S.customers.reduce((s, c) => s + c.history.filter(h => h.type === 'payment').reduce((a, h) => a + h.amount, 0), 0);
 S.ledger = LEDGER.map(e => ({ ...e }));
+S.day = DAY.events.map(e => ({ ...e }));
 const G0 = S.given, B0 = S.back;
 export const shopUdhaar = () => ({ given: SHOP_UDHAAR_90D.given + S.given - G0, collected: SHOP_UDHAAR_90D.collected + S.back - B0 });
 export const state = () => S;
@@ -56,6 +59,7 @@ export function initDemo(opts) {
   $('#said').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runReader(); } });
   setupMic();
   renderStock(); renderCust(); rechain(); miniScale();
+  initDay({ S, toast: m => toast(m), onChange: () => onChange(), onSaved: k => onSaved(k), rechain, renderCust, renderStock: () => renderStock(), planPacks, speak });
   onLang(() => { renderStock(); renderCust(); if (S.sel.cust) showCust(S.sel.cust); });
 }
 
@@ -119,15 +123,21 @@ async function save(r) {
   if (r.questions.length) { toast(r.questions[0].text); SFX.warn(); return; }
   if (r.people.some(p => p.who.startsWith('__') && !answers.who[p.who])) { toast('Whose khata is this?'); SFX.warn(); return; }
   let firstType = null, n0 = S.ledger.length;
+  const said = ($('#said').value || '').toLowerCase(), payMode = /upi|gpay|phonepe|paytm|online|qr/.test(said) ? 'upi' : 'cash', now = new Date().toTimeString().slice(0, 5);
   for (const p of r.people) {
     const name = answers.who[p.who] || p.who, c = S.customers.find(x => x.name === name);
+    // galla: goods paid on the spot are a sale in cash/UPI; the rest of the bill goes on the khata; extra money is udhaar paid back
+    const onSpot = Math.min(p.bill, p.paid), toKhata = p.bill - onSpot, back = p.paid - onSpot;
+    if (onSpot > 0) S.day.push({ t: now, kind: 'sale', mode: payMode, amount: onSpot, note: `${name} (spoken)` });
+    if (toKhata > 0) S.day.push({ t: now, kind: 'sale', mode: 'khata', amount: toKhata, note: `${name} (spoken)` });
+    if (back > 0) S.day.push({ t: now, kind: 'payment', mode: payMode, amount: back, note: `${name}, udhaar (spoken)` });
     if (p.bill > 0) { S.ledger.push({ date: SHOP.today, customer: name, type: 'credit', amount: p.bill, note: 'goods (spoken)' }); S.given += p.bill; c?.history.push({ type: 'credit', amount: p.bill, day: 0 }); firstType ??= 'credit'; }
     if (p.paid > 0) { S.ledger.push({ date: SHOP.today, customer: name, type: 'payment', amount: p.paid, note: 'paid (spoken)' }); S.back += p.paid; c?.history.push({ type: 'payment', amount: p.paid, day: 0 }); firstType ??= 'payment'; }
   }
   await rechain(); renderCust(); SFX.save(); miniScale(r.people.reduce((s, p) => s + p.change, 0) > 0 ? 'credit' : 'payment');
   r.people.forEach((p, i) => { if (p.bill > 0) setTimeout(() => onSaved('credit'), i * 500); if (p.paid > 0) setTimeout(() => onSaved('payment'), i * 500 + 350); });
   $('#entryCard').insertAdjacentHTML('beforeend', `<p class="okbar ok" style="margin-top:10px">Saved as entr${S.ledger.length - n0 > 1 ? 'ies' : 'y'} #${n0 + 1}${S.ledger.length - n0 > 1 ? '–#' + S.ledger.length : ''}, chained. Bharosa scores updated.</p>`);
-  $('#saveIt').disabled = true; onChange();
+  $('#saveIt').disabled = true; onChange(); dispatchEvent(new Event('tarazu:day'));
 }
 function setupMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, btn = $('#mic');
@@ -171,17 +181,16 @@ function showOrder() {
     <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-q="${base.lean}">Lean ${base.lean}</button><button class="btn sm ghost" data-q="${base.plan}">Plan ${base.plan}</button><button class="btn sm ghost" data-q="${base.safe}">Safe ${base.safe}</button></div>
     <input type="range" id="qr" min="0" max="${Math.max(10, base.safe * 2)}" value="${chosen}" aria-label="Packs slider" style="margin:10px 0">
     <div class="verdict ${a.verdict}">${msg}</div>
-    <div class="row" style="margin-top:12px"><a class="btn sm" id="supplierBtn" target="_blank" rel="noopener">Send order to supplier on WhatsApp</a></div>
-    <p class="note" style="margin-top:8px">Opens WhatsApp with the order typed out; nothing is sent until you press send.</p>`;
+    <p class="note" style="margin-top:10px">Your choice goes into the supplier orders below.</p>`;
   const days = p.s.daysToSupplier + p.s.cycle, last4 = p.s.sales.slice(-28);
   $('#whyStock').appendChild(whyBtn(`${p.c.name}: ${p.r.p10}–${p.r.p90}`, [['History used', `last ${p.s.sales.length} days of sales`], ['Usual day (median, last 4 weeks)', `${p.r.level.toFixed(1)} units`], ['Busiest vs quietest day', `${Math.max(...last4)} vs ${Math.min(...last4)}`], ['Days to cover', `${p.s.daysToSupplier} to supplier + ${p.s.cycle} till the next visit = ${days}`], ['Festival', p.r.festival ? `${p.r.festival.name} in ${p.r.festival.inDays} days (×${p.r.festival.lift[p.c.tag]} around it)` : 'none in this window'], ['Simulated futures', `${p.r.sims}`]],
     'Each simulated future replays real days from the history with the weekday rhythm and the week-to-week swing. 8 in 10 futures fall between the two ends of the range; the middle one is "most likely".'));
   const set = v => { S.order[p.c.id] = Math.max(0, Math.min(40, Math.round(v))); showOrder(); SFX.tick(); };
   $('#qm').onclick = () => set(chosen - 1); $('#qp').onclick = () => set(chosen + 1); $('#qv').onchange = e => set(+e.target.value); $('#qr').oninput = e => set(+e.target.value);
   $$('#orderCard [data-q]').forEach(b => b.onclick = () => set(+b.dataset.q));
-  const lines = P.map(q => { const n = S.order[q.c.id] ?? orderAdvice({ range: q.r, onShelf: q.s.onShelf, packSize: q.c.pack, chosenPacks: 0 }).plan; return n ? `${q.c.name} x ${n} pack${n > 1 ? 's' : ''}` : null; }).filter(Boolean);
-  $('#supplierBtn').href = 'https://wa.me/?text=' + encodeURIComponent(`Namaste, ${SHOP.name} (${SHOP.area}) order:\n` + lines.join('\n') + '\nThank you');
+  dispatchEvent(new Event('tarazu:plan'));
 }
+function planPacks() { P = P || plans(); const o = {}; P.forEach(q => { o[q.c.id] = S.order[q.c.id] ?? orderAdvice({ range: q.r, onShelf: q.s.onShelf, packSize: q.c.pack, chosenPacks: 0 }).plan; }); return o; }
 
 // ───── Udhaar + Bharosa ─────
 function ring(score, band) { const c = band === 'trusted' ? '#1e7a4c' : band === 'watch' ? '#b07a1f' : '#c8412b', r = 26, L = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#efe5d4" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L * score / 100} ${L}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-family="Space Grotesk" font-weight="800" font-size="18" fill="#1e2230">${score}</text></svg>`; }

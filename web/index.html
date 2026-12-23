@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbf6ee'/%3E%3Cpath d='M12 24h40M32 14v36M20 50h24' stroke='%231e2230' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 38q6 8 12 0M46 38q6 8 12 0' stroke='%23b07a1f' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Rozha+One&family=Hind:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=4">
+<link rel="stylesheet" href="css/site.css?v=5">
 </head>
 <body class="locked">
 <a class="sr" href="#demo">Skip to the live demo</a>
@@ -122,11 +122,16 @@
     <div class="wrap demo">
       <div class="demo-top">
         <div class="shopname">Laxmi Kirana <small>Vile Parle East · sample data</small></div>
-        <svg class="mini" id="mini" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 16v46M44 64h32" stroke="#1e2230" stroke-width="4" stroke-linecap="round"/><g id="miniBeam"><path d="M18 16h84" stroke="#b07a1f" stroke-width="5" stroke-linecap="round"/><g id="miniL"><path d="M18 16l-9 22M18 16l9 22" stroke="#b07a1f" stroke-width="1.5"/><path d="M4 38q14 9 28 0z" fill="#d9a441" stroke="#1e2230" stroke-width="1.5"/></g><g id="miniR"><path d="M102 16l-9 22M102 16l9 22" stroke="#b07a1f" stroke-width="1.5"/><path d="M88 38q14 9 28 0z" fill="#d9a441" stroke="#1e2230" stroke-width="1.5"/></g></g><g id="drops"></g></svg>
+        <div class="daystrip" aria-hidden="true"><span>☀ Subah: orders, supplier bill</span><span>◐ Din: bolo, paisa aaya?</span><span>☾ Raat: galla, GST</span></div>
+        
         <div class="tabs" role="tablist"><span class="tab-ind" id="tabInd"></span>
           <button class="tab" role="tab" aria-selected="true" data-tab="bolo" data-i18n="tab_bolo">Bolo khata</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="orders" data-i18n="tab_orders">Orders</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="paisa" data-i18n="tab_paisa">Paisa aaya?</button>
           <button class="tab" role="tab" aria-selected="false" data-tab="stock" data-i18n="tab_stock">Stock</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="bill" data-i18n="tab_bill">Supplier bill</button>
           <button class="tab" role="tab" aria-selected="false" data-tab="udhaar" data-i18n="tab_udhaar">Udhaar</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="galla" data-i18n="tab_galla">Galla closing</button>
           <button class="tab" role="tab" aria-selected="false" data-tab="pakka" data-i18n="tab_pakka">Pakka khata</button>
         </div>
         <select id="demoLang" aria-label="Language"></select>
@@ -146,11 +151,49 @@
         </div>
       </div>
 
+      <div class="pane" id="p-orders" role="tabpanel">
+        <div class="grid2">
+          <div class="card"><h3>Orders on WhatsApp</h3><p class="note">Customers type or send a voice note. Tap one to turn it into a packing list and a bill.</p>
+            <div class="wa-chat" id="orderChat"></div>
+            <textarea id="orderText" aria-label="Order text" placeholder="Paste or type an order, e.g. 2 kilo cheeni, 1 tel, Ravi ke khate mein" style="margin-top:10px"></textarea>
+            <div class="row" style="margin-top:8px"><button class="btn sm" id="orderRead">Read this order</button><button class="btn sm ghost" id="orderMic">🎤 Speak it</button></div></div>
+          <div class="card parchi" id="orderBill"><h3>Packing list and bill</h3><p class="note">Pick an order on the left.</p></div>
+        </div>
+      </div>
+
+      <div class="pane" id="p-paisa" role="tabpanel">
+        <div class="grid2">
+          <div class="card"><h3>A customer shows you a payment</h3><p class="note">Tap a sample screenshot, upload a real one, or type what it says. Tarazu checks it against the payment messages your bank actually sent.</p>
+            <div class="shots" id="shots"></div>
+            <details class="manual"><summary>Type it or upload a screenshot</summary>
+              <div class="row" style="margin-top:8px"><label>Amount ₹ <input type="number" id="pAmt" min="1"></label><label>12-digit UPI ref <input type="text" id="pRef" inputmode="numeric" maxlength="12"></label></div>
+              <div class="row" style="margin-top:8px"><label>Customer <select id="pWho"></select></label><button class="btn sm" id="pCheck">Check</button></div>
+              <div class="row" style="margin-top:8px"><label class="btn sm ghost upl">Upload screenshot<input type="file" id="pShot" accept="image/*" hidden></label><span class="note" id="pOcr"></span></div>
+            </details></div>
+          <div class="rcol"><div class="card" id="payVerdict"><h3>Paisa aaya?</h3><p class="note">The answer appears here.</p></div>
+            <div class="card"><h3>Payment messages on the shop phone</h3><div id="inbox" class="inbox"></div>
+              <details class="manual"><summary>Paste a real bank message</summary><textarea id="smsText" placeholder="Rs.250.00 credited to a/c XX1234 ... UPI Ref No 123456789012 from ..."></textarea><button class="btn sm" id="smsAdd" style="margin-top:6px">Add message</button></details>
+              <p class="note" style="margin-top:8px">Sample messages. In the app, Tarazu reads payment messages and soundbox alerts only with the owner's permission.</p></div></div>
+        </div>
+      </div>
+
       <div class="pane" id="p-stock" role="tabpanel">
         <div class="grid2">
           <div class="card"><h3>What to order before the supplier comes</h3><table id="stockT"><thead><tr><th>Item</th><th class="num">On shelf</th><th>Likely sales till next visit</th></tr></thead><tbody></tbody></table>
             <p class="note" style="margin-top:8px">Green band = 8 in 10 likely outcomes (400 simulated weeks from the last 8 weeks of sales). Dark line = most likely. Red tick = what's on the shelf.</p></div>
           <div class="card" id="orderCard"></div>
+        </div>
+        <div class="card" style="margin-top:16px"><h3>Order to suppliers</h3><p class="note">Your chosen packs, grouped by who supplies them, written in each supplier's language. Nothing is sent until you press send in WhatsApp.</p><div class="sup-grid" id="supOrders"></div></div>
+      </div>
+
+      <div class="pane" id="p-bill" role="tabpanel">
+        <div class="grid2">
+          <div class="card"><h3>Supplier's bill → stock</h3><p class="note">Photograph the wholesaler's bill. Tarazu reads each line, matches it to your items, checks the total and your margin, then adds it to stock.</p>
+            <pre class="billphoto" id="billPhoto"></pre>
+            <div class="row" style="margin-top:8px"><button class="btn sm" id="billSample">Read this sample bill</button><label class="btn sm ghost upl">Upload a bill photo<input type="file" id="billFile" accept="image/*" hidden></label></div>
+            <p class="note" id="billOcr"></p>
+            <details class="manual"><summary>Or paste the bill text</summary><textarea id="billText"></textarea><button class="btn sm" id="billRead" style="margin-top:6px">Read</button></details></div>
+          <div class="card" id="billOut"><h3>What the bill says</h3><p class="note">Read a bill on the left.</p></div>
         </div>
       </div>
 
@@ -158,6 +201,18 @@
         <div class="grid2">
           <div class="card"><h3>Customers with udhaar</h3><table id="custT"><thead><tr><th>Customer</th><th class="num">Owes</th><th>Bharosa</th></tr></thead><tbody></tbody></table></div>
           <div class="card" id="custCard"></div>
+        </div>
+      </div>
+
+      <div class="pane" id="p-galla" role="tabpanel">
+        <div class="grid2">
+          <div class="card"><h3>Today's galla</h3><p class="note">Every cash, UPI and khata entry of the day. Orders, payments and spoken entries you make in this demo are added here.</p><div id="dayList" class="daylist"></div></div>
+          <div class="card" id="gallaCard"><h3>Close the day</h3>
+            <p class="note">Count the cash in the drawer and say it, e.g. <i>"galle mein chaar hazaar do sau nabbe hai"</i>, or count the notes.</p>
+            <div class="row"><input type="text" id="gallaSaid" placeholder="galle mein ... hai" style="flex:1"><button class="btn sm ghost" id="gallaMic">🎤</button><button class="btn sm" id="gallaGo">Check</button></div>
+            <button class="ex" id="gallaEx" style="margin-top:8px">galle mein chaar hazaar do sau nabbe hai</button>
+            <details class="manual"><summary>Count the notes</summary><div class="notes" id="notes"></div></details>
+            <div id="gallaOut"></div></div>
         </div>
       </div>
 
@@ -170,6 +225,7 @@
             <p class="note" style="margin-top:8px">Each entry's fingerprint (SHA-256) includes the one before it, so changing any old entry breaks every fingerprint after it.</p></div>
           <div class="card" id="passCard"></div>
         </div>
+        <div class="card" id="gstCard" style="margin-top:16px"></div>
       </div>
     </div>
   </section>
@@ -218,14 +274,16 @@
     <div class="sec-h"><h2 class="scr" data-i18n="nav_faq">FAQ</h2><p>Straight answers, including what's not built yet.</p></div>
     <div class="wrap">
       <div class="honest" style="margin-bottom:24px">
-        <div class="card"><h3>Working in this demo</h3><ul class="y"><li>Voice and typed khata in 13 languages, numbers in words and in every Indian script</li><li>Restock ranges with a festival lift and a buy-more-or-less chooser</li><li>Bharosa score with reasons, safe udhaar limit, reminder in the customer's language</li><li>Quiet hours and weekly caps on reminders</li><li>Tamper-proof khata, CSV export, shop passbook score</li><li>Munim ji assistant answering from the shop's own numbers</li></ul></div>
-        <div class="card"><h3>Not built yet</h3><ul class="n"><li>A real shop's data: everything here is a made-up sample shop</li><li>Sending WhatsApp automatically (the demo opens WhatsApp with the message ready; you press send)</li><li>Reading bill photos</li><li>Bank or NBFC partners for the passbook</li><li>A pilot with real shops</li></ul></div>
+        <div class="card"><h3>Working in this demo</h3><ul class="y"><li>Voice and typed khata in 13 languages, numbers in words and in every Indian script</li><li>Restock ranges with a festival lift and a buy-more-or-less chooser</li><li>Bharosa score with reasons, safe udhaar limit, reminder in the customer's language</li><li>Quiet hours and weekly caps on reminders</li><li>Tamper-proof khata, CSV export, shop passbook score</li><li>WhatsApp and voice-note orders turned into a packing list and a bill, with stock checked</li><li>"Paisa aaya?": payment screenshots checked against the bank's own messages (edited, old, fake, pending, PIN and collect-request tricks)</li><li>Supplier orders grouped by supplier, in their language</li><li>Supplier bill → stock, with total check and margin per item (photo reading via Tesseract.js)</li><li>Night galla closing that traces a cash gap to the entry behind it</li><li>GST on every bill and the month's figures for composition or regular GST</li><li>Munim ji assistant answering from the shop's own numbers</li></ul></div>
+        <div class="card"><h3>Not built yet</h3><ul class="n"><li>A real shop's data: everything here is a made-up sample shop</li><li>Sending WhatsApp automatically (the demo opens WhatsApp with the message ready; you press send)</li><li>Reading the shop's bank messages or soundbox automatically (the demo uses sample messages)</li><li>Filing GST returns: Tarazu prepares the figures, the shop or its CA files them</li><li>Photo reading is good on clear printed bills, weak on handwritten ones</li><li>Bank or NBFC partners for the passbook</li><li>A pilot with real shops</li></ul></div>
       </div>
       <div class="faq">
         <details><summary>Does the shopkeeper need to type?</summary><p>No. Every entry can be spoken. Typing is there for when the shop is noisy.</p></details>
         <details><summary>What if Tarazu mishears an amount?</summary><p>It reads every entry back before saving, shows why it understood what it did, and asks when it isn't sure. It never fills in an amount it didn't hear, except when every item is on the shop's price list, and then it says so.</p></details>
         <details><summary>How is the Bharosa score worked out?</summary><p>From the customer's own history at this shop: how much udhaar they paid back, how fast, promises kept, how long they've been a customer, and how much they owe compared with a usual month. Every point is shown with its reason.</p></details>
         <details><summary>Will customers get spammed with reminders?</summary><p>No. Reminders only go between 9 AM and 9 PM, at most twice a week, never within 3 days of the last one, never on a festival day, and only after the owner taps send.</p></details>
+        <details><summary>Can Tarazu catch a fake payment screenshot?</summary><p>It doesn't judge the picture. It checks whether the bank actually sent a "money received" message with the same UPI reference and amount, and whether that reference is already on the khata. Edited amounts, old screenshots shown again, fake-payment apps and pending payments all fail that check. It also stops the two classic tricks: a "request" that would take money out, and anyone asking for the UPI PIN to "receive" money.</p></details>
+        <details><summary>Does Tarazu file my GST?</summary><p>No. It puts the GST on every bill and works out the figures for the month and quarter (composition tax, or GST collected minus GST paid on purchases), with the due dates. The return is filed on the GST portal by the shop or its CA.</p></details>
         <details><summary>Who sees the shop's data?</summary><p>Only the shop. The passbook is shared with a lender only when the owner switches it on.</p></details>
         <details><summary>Why a range instead of one order number?</summary><p>Because sales go up and down. A range shows the owner the risk: order fewer and you may run out, order more and stock may sit. The owner chooses; Tarazu shows what each choice means.</p></details>
       </div>
@@ -260,6 +318,6 @@
   </button>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>

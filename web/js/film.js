@@ -1,5 +1,5 @@
 // The shop film. The kirana was modelled in 3D and path-traced offline (see render/), so the browser only draws finished
-// pictures: a 17-frame push-in to the scale, then a still per stop with a slow camera push and a dissolve, plus a live tarazu made of ray-traced parts that really tilts and swings.
+// pictures: 65 frames of one camera move that follows the scroll, plus a live tarazu made of ray-traced parts that really tilts and swings.
 import { INFO } from './film-info.js';
 const load = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i)); i.onerror = () => rej(new Error(src)); i.src = src; });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), DEG = Math.PI / 180;
@@ -72,7 +72,7 @@ export async function createFilm(canvas, { base = 'film/', onFrame } = {}) {
   const step = small ? 2 : 1; // phones load every second frame
   const url = i => `${base}f${String(i).padStart(2, '0')}.webp`;
   // the five stops first, then the frames between them
-  const order = [...Array(FRAMES).keys()].filter(i => i % STEP === 0 || (i < STEP && i % step === 0)).sort((a, b) => (a % STEP ? (a % 4 ? 2 : 1) : 0) - (b % STEP ? (b % 4 ? 2 : 1) : 0) || a - b);
+  const order = [...Array(FRAMES).keys()].filter(i => i % STEP === 0 || i % step === 0).sort((a, b) => (a % STEP ? (a % 4 ? 2 : 1) : 0) - (b % STEP ? (b % 4 ? 2 : 1) : 0) || a - b);
   const pull = async () => { while (order.length) { const i = order.shift(); try { const r = await fetch(url(i)); if (r.ok) { blobs[i] = await r.blob(); if (Math.abs(i - p * STEP) < 20) { dirty = true; kick(); } } } catch { await load(url(i)).then(im => { blobs[i] = im; }, () => {}); } } };
   setTimeout(() => { for (let k = 0; k < 4; k++) pull(); }, 60);
   const get = i => { const b = bmp.get(i); if (b) { bmp.delete(i); bmp.set(i, b); return b.close ? b : null; } if (blobs[i] && !bmp.has(i)) { bmp.set(i, {}); createImageBitmap(blobs[i]).then(x => { bmp.set(i, x); dirty = true; kick(); while (bmp.size > (small ? 18 : 34)) { const [k, v] = bmp.entries().next().value; bmp.delete(k); v.close?.(); } }, () => bmp.delete(i)); } return null; };
@@ -88,12 +88,10 @@ export async function createFilm(canvas, { base = 'film/', onFrame } = {}) {
   function paint() {
     if (W / H < .8) { g.fillStyle = '#3b2010'; g.fillRect(0, 0, W, H); lg.fillStyle = '#3b2010'; lg.fillRect(0, 0, W, H); }
     const liveA = 1 - clamp((p - .012) / .05, 0, 1);
-    if (p > 1) { // stop to stop: push in on one picture, dissolve, and settle into the next
-      const i = Math.min(3, Math.floor(p)), u = p - i, A = get(i * STEP), B = get((i + 1) * STEP), k = clamp((u - .34) / .32, 0, 1), a = k * k * (3 - 2 * k);
-      if (A) put(g, A, 1, 1 + u * .16); if (B && a > 0) put(g, B, A ? a : 1, 1.12 - .12 * (1 - (1 - u) * (1 - u)));
-    } else if (liveA < 1) {
+    if (liveA < 1) {
+      // nearest finished frame either side; the hand-over between two frames is short, so a moving shot never looks double
       const f = p * STEP, i = Math.floor(f), A = near(i, -1), B = near(i + 1, 1);
-      if (A) put(g, A[1], 1); if (B) { const lo = A ? A[0] : B[0] - 1; put(g, B[1], A ? clamp((f - lo) / (B[0] - lo), 0, 1) : 1); }
+      if (A) put(g, A[1], 1); if (B) { const lo = A ? A[0] : B[0] - 1, u = clamp(((f - lo) / (B[0] - lo) - .3) / .4, 0, 1); if (!A || u > 0) put(g, B[1], A ? u : 1); }
     }
     if (liveA > 0) { const f = fit(S.I.w, S.I.h), c = liveA === 1 ? g : lg; c.imageSmoothingQuality = 'high'; c.setTransform(f.k, 0, 0, f.k, f.x, f.y); S.draw(c); c.setTransform(1, 0, 0, 1, 0, 0); if (c === lg) { g.globalAlpha = liveA; g.drawImage(live, 0, 0); g.globalAlpha = 1; }
       const d = W / canvas.clientWidth; onFrame?.(S.tags().map(t => [(t[0] * f.k + f.x) / d, (t[1] * f.k + f.y) / d]), liveA); } else onFrame?.(null, 0);
@@ -110,6 +108,6 @@ export async function createFilm(canvas, { base = 'film/', onFrame } = {}) {
   function kick() { if (!raf && !paused) raf = requestAnimationFrame(loop); }
   addEventListener('pointermove', e => { tx = -(e.clientX / innerWidth - .5) * 2; ty = -(e.clientY / innerHeight - .5) * 2; if (p < 4.2) kick(); }, { passive: true });
   addEventListener('resize', resize); resize(); paint();
-  return { setProgress(v) { target = clamp(v, 0, 4); kick(); }, pause(v) { paused = v; if (!v) { last = 0; dirty = true; kick(); } }, setWarm(v, now) { warmT = v; if (now) warm = v; dirty = true; kick(); },
+  return { setProgress(v) { v = clamp(v, 0, 4); target = v < .07 ? v : Math.round(v * STEP) / STEP; kick(); } /* always comes to rest on one sharp frame */, pause(v) { paused = v; if (!v) { last = 0; dirty = true; kick(); } }, setWarm(v, now) { warmT = v; if (now) warm = v; dirty = true; kick(); },
     weigh(a, b) { S.weigh(a, b); let n = 0; const id = setInterval(() => { S.busy = true; dirty = true; kick(); if (++n > 9) clearInterval(id); }, 110); }, scale: S, get progress() { return p; }, get loaded() { return blobs.filter(Boolean).length; } };
 }

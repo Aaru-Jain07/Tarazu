@@ -83,7 +83,22 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 
 How well it understands, with the first scores on sentences it had never seen (81% and 79%): [docs/understanding.md](docs/understanding.md).
 
-**Not there yet:** no real shop uses it, there is no second phone or server copy, photo reading needs internet the first time, and stock is an estimate because nobody tells an app about every packet sold.
+**Not there yet:** no real shop uses it, a second phone needs the optional database below, photo reading needs internet the first time, and stock is an estimate because nobody tells an app about every packet sold.
+
+
+### Accounts
+
+Opening the app shows three choices:
+
+| | |
+|---|---|
+| **Demo shop** | One tap opens Laxmi Kirana, already filled in. The same shop opens with mobile `99999 00000`, PIN `1234`. Links: `/app/?demo=1` |
+| **New account** | Shop and owner name, mobile and a 4-digit PIN, opening cash. Links: `/app/?new=1` |
+| **Log in** | Mobile and PIN. Every account on this phone is listed |
+
+By default an account lives on the phone where it was made. To open the same shop on a second phone, add a free Upstash Redis database in Vercel and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Nothing else changes. If both phones write while apart, both sets of entries are kept.
+
+Limits, plainly: the mobile number is not checked by OTP, there is no PIN reset yet, and on a phone-only account the PIN is a light lock, because the books sit in that browser. Online, PINs are stored as salted scrypt hashes, five wrong tries lock a number for 15 minutes, and login tokens are stored hashed.
 
 ## 🌅 One app for the whole day of the shop
 

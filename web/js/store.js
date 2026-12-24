@@ -25,18 +25,29 @@ function sample(today) {
 export class Books {
   constructor() { this.subs = []; }
   on(f) { this.subs.push(f); } emit() { this.subs.forEach(f => f()); }
+  // mode: 'sample' for the demo shop, or the key of an owner's account
   async open(mode = 'sample') {
-    this.today = dayOf(); let d = null; try { d = JSON.parse(localStorage.getItem(KEY(mode))); } catch { /* a blocked or broken store starts fresh */ }
+    this.today = dayOf(); this.key = mode; let d = null; try { d = JSON.parse(localStorage.getItem(KEY(mode))); } catch { /* a blocked or broken store starts fresh */ }
     if (mode === 'sample' && d && d.made !== this.today) d = null; // the sample shop always lives today
-    if (!d && mode === 'own') return false;
+    if (!d && mode !== 'sample') return false;
     if (!d) { d = sample(this.today); d.made = this.today; const raw = d.entries; d.entries = []; this.d = d; for (const e of raw) await this.#push(e); this.save(); }
-    this.d = d; try { localStorage.setItem('tarazu.last', mode); } catch { /* private window */ } this.emit(); return true;
+    this.d = d; this.emit(); return true;
   }
-  async create({ name, area, items, opening }) {
-    this.today = dayOf(); this.d = { mode: 'own', made: this.today, shop: { name, area, margin: 12 }, items, suppliers: [], entries: [] };
-    if (opening) await this.#push({ at: stamp(), day: this.today, kind: 'open', data: { amount: opening } }); this.save(); try { localStorage.setItem('tarazu.last', 'own'); } catch { /* private window */ } this.emit();
+  async create({ name, area, items, opening, key = 'own' }) {
+    this.today = dayOf(); this.key = key; this.d = { mode: 'own', made: this.today, shop: { name, area, margin: 12 }, items, suppliers: [], entries: [] };
+    if (opening) await this.#push({ at: stamp(), day: this.today, kind: 'open', data: { amount: opening } }); this.save(); this.emit();
   }
-  save() { try { localStorage.setItem(KEY(this.d.mode), JSON.stringify(this.d)); this.saved = true; } catch { this.saved = false; } }
+  keep() { try { localStorage.setItem(KEY(this.key), JSON.stringify(this.d)); this.saved = true; } catch { this.saved = false; } }
+  save() { this.keep(); this.onSave?.(); }
+  // the other phone's copy: same beginning, different endings. Its entries stay as they are, ours are written after them.
+  async merge(theirs, rev) {
+    const mine = this.d, probe = this.d; this.d = theirs; const v = await this.verify(); if (!v.ok) { this.d = probe; return false; }
+    let n = 0; while (n < mine.entries.length && n < theirs.entries.length && mine.entries[n].hash === theirs.entries[n].hash) n++;
+    const extra = mine.entries.slice(n), ids = new Map(); this.d = { ...theirs, mode: 'own', rev };
+    for (const k of ['items', 'suppliers']) for (const x of mine[k]) if (!this.d[k].some(y => y.id === x.id || y.name === x.name)) this.d[k].push(x);
+    for (const e of extra) { const data = { ...e.data }; if (data.of && ids.has(data.of)) data.of = ids.get(data.of); const x = await this.#push({ at: e.at, day: e.day, kind: e.kind, data }); ids.set(e.id, x.id); }
+    this.keep(); this.emit(); return true;
+  }
   async #push(e) { const L = this.d.entries, prev = L.length ? L[L.length - 1].hash : GENESIS, x = { id: L.length + 1, at: e.at, day: e.day, kind: e.kind, data: e.data }; x.hash = await sha256(prev + body(x)); L.push(x); return x; }
   async add(list) { const out = []; for (const e of list) out.push(await this.#push({ at: stamp(), day: e.day || this.today, kind: e.kind, data: e.data })); this.save(); this.emit(); return out.map(x => x.id); }
   async takeBack(ids) { return this.add(ids.map(id => ({ kind: 'back', data: { of: id } }))); }
@@ -74,7 +85,7 @@ export class Books {
     for (const d of Object.values(S.days)) d.total = d.daysale ?? d.sales; D(day).total ??= 0; S.day = S.days[day]; S.gone = gone; return S;
   }
   backup() { return JSON.stringify({ app: 'tarazu', v: 1, ...this.d }, null, 1); }
-  async restore(text) { const d = JSON.parse(text); if (d.app !== 'tarazu' || !Array.isArray(d.entries) || !Array.isArray(d.items) || !d.shop) throw new Error('This is not a Tarazu backup file.'); const keep = this.d; this.d = d; const v = await this.verify(); if (!v.ok) { this.d = keep; throw new Error(`Entry ${v.at} in this file was changed after it was written, so it was not opened.`); } d.mode = 'own'; this.save(); this.emit(); return d.entries.length; }
+  async restore(text) { const d = JSON.parse(text); if (d.app !== 'tarazu' || !Array.isArray(d.entries) || !Array.isArray(d.items) || !d.shop) throw new Error('This is not a Tarazu backup file.'); const keep = this.d; this.d = d; const v = await this.verify(); if (!v.ok) { this.d = keep; throw new Error(`Entry ${v.at} in this file was changed after it was written, so it was not opened.`); } d.mode = 'own'; d.rev = keep?.rev; delete d.app; this.save(); this.emit(); return d.entries.length; }
   csv() { const q = v => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`, S = this.state(); return [['no', 'date', 'type', 'name', 'goods', 'paid', 'amount', 'mode', 'note', 'fingerprint'].join(','), ...this.d.entries.map(e => [e.id, e.day, e.kind, q(e.data.who || e.data.name || e.data.what), e.data.bill ?? '', e.data.paid ?? '', e.data.amount ?? '', e.data.mode ?? '', S.gone.has(e.id) ? 'taken back' : '', e.hash.slice(0, 16)].join(','))].join('\n'); }
-  async reset() { const m = this.d.mode; try { localStorage.removeItem(KEY(m)); } catch { /* private window */ } await this.open(m === 'own' ? 'sample' : m); }
+  async reset() { try { localStorage.removeItem(KEY('sample')); } catch { /* private window */ } await this.open('sample'); }
 }

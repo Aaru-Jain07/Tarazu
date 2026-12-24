@@ -54,10 +54,10 @@ export async function loadScale(base, name) {
 }
 
 // a small scale in its own canvas (the one inside the demo); it only animates while something moves and it is on screen
-export async function dockScale(canvas, base = 'film/') {
-  const S = await loadScale(base, 'dock'); let raf = 0, last = 0, seen = false;
+export async function dockScale(canvas, base = 'film/', view = 'dock', focus = .5) {
+  const S = await loadScale(base, view); let raf = 0, last = 0, seen = false;
   const paint = () => { const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (!w || !h) return; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    const g = canvas.getContext('2d'), k = Math.max(w / S.I.w, h / S.I.h); g.setTransform(k, 0, 0, k, (w - S.I.w * k) / 2, (h - S.I.h * k) / 2); g.imageSmoothingQuality = 'high'; S.draw(g); };
+    const g = canvas.getContext('2d'), k = Math.max(w / S.I.w, h / S.I.h); g.setTransform(k, 0, 0, k, clamp(w / 2 - focus * S.I.w * k, w - S.I.w * k, 0), (h - S.I.h * k) / 2); g.imageSmoothingQuality = 'high'; S.draw(g); };
   const loop = t => { S.step((t - (last || t)) / 1000); last = t; paint(); raf = seen && S.busy ? requestAnimationFrame(loop) : 0; if (!raf) last = 0; };
   const kick = () => { if (!raf && seen) raf = requestAnimationFrame(loop); };
   new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) { paint(); kick(); } }).observe(canvas); new ResizeObserver(paint).observe(canvas);

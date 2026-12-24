@@ -147,7 +147,7 @@ GST rates are the GST 2.0 slabs in force since 22 September 2025 (most packaged 
 
 ```bash
 python dev_server.py          # opens http://localhost:8000, nothing to install
-npm test                      # 106 tests: engine, sentence reader, orders, payments, galla, GST, bills (Node 20+)
+npm test                      # 117 tests: engine, sentence reader, orders, payments, galla, GST, bills (Node 20+)
 ```
 
 Deploy: import the repo on Vercel; `vercel.json` serves `web/` as a static site. No keys and no backend needed.
@@ -197,7 +197,7 @@ flowchart LR
 | Stock ranges, festival lift, order chooser, supplier WhatsApp draft | Automatic WhatsApp sending (the owner taps send) |
 | Bharosa score, safe limit, reminders in 13 languages with contact rules | Reading bill photos |
 | Hash-chained khata, tamper demo, CSV export, passbook score | A bank or NBFC partner for the passbook |
-| Sentence reader with step-by-step maths; orders, payment check, galla, GST and bill reader; 106 tests | |
+| Sentence reader with step-by-step maths; orders, payment check, galla, GST and bill reader; 117 tests | |
 | Optional AI reader, numbers checked (needs a free key) | |
 | Munim ji answering from the engine | |
 

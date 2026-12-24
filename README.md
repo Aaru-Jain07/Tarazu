@@ -1,8 +1,6 @@
 <div align="center">
 
-# Tarazu तराज़ू
-
-### Har hisaab, barabar
+<a href="https://tarazu-tan.vercel.app"><img src="docs/hero.svg" width="100%" alt="Tarazu. Ravi takes goods worth 500, pays 200, and 300 goes on the khata: the scale comes level. Har hisaab, barabar."></a>
 
 **The kirana owner says it once. Tarazu writes the khata, counts the delivery and says what to pay.**
 

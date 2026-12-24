@@ -1,6 +1,7 @@
 // The shop's books. Entries are only ever added: a mistake is taken back by another entry, so nothing disappears quietly.
 // Everything the app shows is worked out by replaying the entries. Kept in this browser; each entry carries the fingerprint of the one before.
 import { sha256 } from './engine.js';
+import { soFar } from './clock.js';
 import { SHOP, CATALOGUE, CUSTOMERS, STOCK, SUPPLIERS, DAY } from './shop.js';
 import { shift } from './brain.js';
 
@@ -17,8 +18,8 @@ function sample(today) {
   add(shift(today, -9), '11:00', 'delivery', { who: 'Mahalaxmi FMCG Distributors', items: [{ id: 'biscuit', name: 'Parle-G 250 g', qty: 48 }], bill: 960, paid: 0, due: shift(today, 1) });
   add(shift(today, -4), '12:00', 'delivery', { who: 'Shree Ganesh Traders', items: [], rates: { atta: 238, sugar: 41, dal: 146, maida: 42, salt: 24, jaggery: 64 }, bill: 7400, paid: 0, due: today });
   for (let i = 7; i > 0; i--) add(shift(today, -i), '21:30', 'daysale', { amount: [6120, 5480, 5760, 6890, 7350, 5210, 5940][i - 1], upi: [2300, 2010, 2240, 2610, 2900, 1980, 2350][i - 1] });
-  add(today, '07:30', 'open', { amount: DAY.opening });
-  for (const e of DAY.events) if (+e.t.slice(0, 2) < 14) add(today, e.t, e.kind === 'payment' ? 'sale' : e.kind === 'supplier' ? 'suppay' : e.kind === 'sale' ? 'counter' : 'expense', e.kind === 'payment' ? { who: 'Meena Patil', bill: 0, paid: 300, mode: e.mode } : e.kind === 'supplier' ? { who: 'Shree Ganesh Traders', amount: e.amount, mode: 'cash' } : { amount: e.amount, mode: e.mode, what: e.note });
+  add(today, soFar('07:30'), 'open', { amount: DAY.opening });
+  for (const e of DAY.events) if (+e.h.slice(0, 2) < 14) add(today, e.t, e.kind === 'payment' ? 'sale' : e.kind === 'supplier' ? 'suppay' : e.kind === 'sale' ? 'counter' : 'expense', e.kind === 'payment' ? { who: 'Meena Patil', bill: 0, paid: 300, mode: e.mode } : e.kind === 'supplier' ? { who: 'Shree Ganesh Traders', amount: e.amount, mode: 'cash' } : { amount: e.amount, mode: e.mode, what: e.note });
   return { mode: 'sample', shop: { name: SHOP.name, area: SHOP.area, margin: 12 }, items: CATALOGUE.map(c => ({ ...c, shelf0: STOCK.find(s => s.id === c.id)?.onShelf ?? c.shelf ?? 0 })), suppliers: SUPPLIERS.map(s => ({ ...s })), entries: E };
 }
 

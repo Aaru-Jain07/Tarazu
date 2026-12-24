@@ -6,7 +6,7 @@
 
 ![no install](https://img.shields.io/badge/install-nothing-1e7a4c?style=for-the-badge&labelColor=1e2230)
 ![languages](https://img.shields.io/badge/Indian_languages-13-e3a51c?style=for-the-badge&labelColor=1e2230)
-![tests](https://img.shields.io/badge/tests-112_passing-1e7a4c?style=for-the-badge&labelColor=1e2230)
+![tests](https://img.shields.io/badge/tests-117_passing-1e7a4c?style=for-the-badge&labelColor=1e2230)
 ![3D](https://img.shields.io/badge/3D-path_traced-b07a1f?style=for-the-badge&labelColor=1e2230)
 ![audit](https://img.shields.io/badge/khata-SHA--256_chain-c8412b?style=for-the-badge&labelColor=1e2230)
 
@@ -186,6 +186,7 @@ flowchart LR
 - **Signs, not cards**: the page is the shop's painted wall, the four story panels are hand-painted enamel boards with the Hindi word on them, and the shop writes on white paper. Fonts are self-hosted (Rozha One, Hind; SIL Open Font License).
 - **Sound without files**: `web/js/audio.js` makes the shutter rattle, the dholak *dha/na* loop and the brass *ting* with WebAudio. The intro starts muted with a *Tap for sound* chip.
 - **13 languages**: `web/js/i18n.js` has a per-key English fallback, Urdu right-to-left, and speech in and out following the chosen language.
+- **Always today**: `web/js/clock.js` is the only clock. The festival countdown, order advice, khata dates, bank messages, supplier bill and GST dates all follow the real date in India and roll over at midnight. The sample sales figures themselves stay made up.
 - **Honest data**: the sample shop (`web/js/shop.js`) is seeded, so it looks the same on every visit, and is labelled as sample data everywhere.
 
 ## Honest status

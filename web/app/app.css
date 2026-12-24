@@ -53,3 +53,5 @@ dialog{margin:auto;border:0;border-radius:8px;padding:26px;width:min(520px,calc(
 .msg{background:var(--paper2);border-radius:6px;padding:12px 14px;margin-top:8px;color:var(--ink)}
 .quick .hf{background:var(--haldi);color:var(--ink)}.quick .hf.on{background:var(--sindoor);color:#fff}.free .say{box-shadow:0 -4px 0 var(--sindoor)}
 @media(max-width:480px){.mr{grid-template-columns:minmax(0,1fr) 30px auto;gap:0 8px}.mr>b{font-size:16.5px}}
+
+.sum .day{font-weight:600;color:var(--green)}

@@ -1,6 +1,7 @@
 // The rest of a kirana's day, as pure functions (no network, no DOM), so the demo, Munim ji and the tests share them:
 //   GST on every bill + the period summary · WhatsApp/voice orders → packing list and bill · "Paisa aaya?" payment check
 //   · night galla (cash drawer) closing · supplier orders · a supplier's bill (photo text) → stock.
+import { todayIST } from './clock.js';
 import { normDigits, readNumber } from './understand.js';
 
 const r2 = n => Math.round(n * 100) / 100;
@@ -36,7 +37,7 @@ export function gstBill(lines, scheme = 'composition') {
 // Month and quarter figures a GST return needs. It does not file anything.
 // months: [{label, sales}] oldest first, last = current month; mix: share of sales at each rate.
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export function gstPeriod({ months, mix, scheme = 'composition', today = '2026-12-23', purchaseShare = .84, special = false }) {
+export function gstPeriod({ months, mix, scheme = 'composition', today = todayIST(), purchaseShare = .84, special = false }) {
   const d = new Date(today), y = d.getFullYear(), m = d.getMonth();
   const cur = months[months.length - 1];
   const split = sales => Object.entries(mix).map(([rate, sh]) => { const amt = sales * sh, sp = gstSplit(amt, +rate); return { rate: +rate, sales: Math.round(amt), taxable: Math.round(sp.taxable), tax: Math.round(sp.tax) }; });

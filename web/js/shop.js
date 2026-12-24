@@ -1,7 +1,11 @@
 // The sample shop. Every name, number and entry here is made up to show how Tarazu works, and the site says so.
 import { seeded } from './engine.js';
+import { todayIST, addDays, soFar, upiRef } from './clock.js';
 
-export const SHOP = { name: 'Laxmi Kirana', area: 'Vile Parle East, Mumbai', owner: 'Suresh Gupta', today: '2026-12-23' };
+export const SHOP = { name: 'Laxmi Kirana', area: 'Vile Parle East, Mumbai', owner: 'Suresh Gupta', get today() { return todayIST(); } };
+const T0 = SHOP.today, ago = n => addDays(T0, -n), dmy = (d, s, y = 4) => [d.slice(8), d.slice(5, 7), d.slice(4 - y, 4)].join(s), sms = dmy(T0, '-', 2);
+// the sample UPI refs, stamped with today's date the way real ones are
+export const REF = { meena: upiRef(T0, '12409983'), ravi: upiRef(T0, '15520187'), joseph: upiRef(T0, '16671204'), iqbal: upiRef(T0, '17003311'), fake: upiRef(T0, '99990001'), pending: upiRef(T0, '18804410'), old: upiRef(ago(1), '02118764') };
 
 // price = MRP the customer pays (GST already inside it). gst = rate after the GST 2.0 slabs of 22 Sep 2025; hsn = tariff heading.
 // shelf = units on the shelf for items the Stock tab doesn't forecast.
@@ -23,8 +27,8 @@ export const CATALOGUE = [
 
 // 56 days of daily sales per item: weekday rhythm + noise (seeded), oldest first
 function history(base, seed, weekend = 1.25) {
-  const r = seeded(seed), out = [], t0 = new Date(SHOP.today).getTime();
-  for (let i = 55; i >= 0; i--) { const d = new Date(t0 - i * 864e5).getDay(); const w = d === 0 || d === 6 ? weekend : d === 1 ? .85 : 1; out.push(Math.max(0, Math.round(base * w * (0.7 + r() * 0.6)))); }
+  const r = seeded(seed), out = [], t0 = Date.parse(T0);
+  for (let i = 55; i >= 0; i--) { const d = new Date(t0 - i * 864e5).getUTCDay(); const w = d === 0 || d === 6 ? weekend : d === 1 ? .85 : 1; out.push(Math.max(0, Math.round(base * w * (0.7 + r() * 0.6)))); }
   return out;
 }
 export const STOCK = [
@@ -55,22 +59,22 @@ export const CUSTOMERS = [
     promises: [{ dueDay: 20, keptDay: 22 }, { dueDay: 2, keptDay: null }], lastReminderDaysAgo: null, remindersThisWeek: 0 },
 ];
 
-// last 9 months of shop sales (₹) for the passbook
-export const MONTHS = [
-  { label: 'Apr', sales: 312000 }, { label: 'May', sales: 298000 }, { label: 'Jun', sales: 305000 }, { label: 'Jul', sales: 289000 },
-  { label: 'Aug', sales: 318000 }, { label: 'Sep', sales: 326000 }, { label: 'Oct', sales: 371000 }, { label: 'Nov', sales: 352000 }, { label: 'Dec', sales: 344000 },
-];
+// last 9 months of shop sales (₹) for the passbook; the last one is the current month at its usual pace
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTHS = [312000, 298000, 305000, 289000, 318000, 326000, 371000, 352000, 344000].map((sales, i) => ({ label: MON[(+T0.slice(5, 7) - 1 - 8 + i + 12) % 12], sales }));
+// the same for GST, where the current month only counts the days that have happened
+export const MONTHS_SO_FAR = MONTHS.map((m, i) => i < 8 ? m : { ...m, sales: Math.round(m.sales * +T0.slice(8) / new Date(+T0.slice(0, 4), +T0.slice(5, 7), 0).getDate()) });
 
 // the whole shop's udhaar over the last 90 days (all customers, not just the five shown)
 export const SHOP_UDHAAR_90D = { given: 106900, collected: 92400 };
 
 // the khata so far (feeds the hash chain); the demo appends spoken entries to it
 export const LEDGER = [
-  { date: '2026-12-21', customer: 'Joseph D\'Souza', type: 'payment', amount: 1800, note: 'UPI' },
-  { date: '2026-12-21', customer: 'Meena Patil', type: 'credit', amount: 950, note: 'monthly ration' },
-  { date: '2026-12-22', customer: 'Ravi Kumar', type: 'credit', amount: 1250, note: 'atta, dal, oil' },
-  { date: '2026-12-22', customer: 'Iqbal Shaikh', type: 'payment', amount: 600, note: 'cash' },
-  { date: '2026-12-23', customer: 'Meena Patil', type: 'payment', amount: 500, note: 'UPI' },
+  { date: ago(2), customer: 'Joseph D\'Souza', type: 'payment', amount: 1800, note: 'UPI' },
+  { date: ago(2), customer: 'Meena Patil', type: 'credit', amount: 950, note: 'monthly ration' },
+  { date: ago(1), customer: 'Ravi Kumar', type: 'credit', amount: 1250, note: 'atta, dal, oil' },
+  { date: ago(1), customer: 'Iqbal Shaikh', type: 'payment', amount: 600, note: 'cash' },
+  { date: ago(0), customer: 'Meena Patil', type: 'payment', amount: 500, note: 'UPI' },
 ];
 
 // who the shop buys from (sample): each item comes from one supplier
@@ -88,43 +92,43 @@ export const GST_SETUP = { scheme: 'composition', gstin: '27AAAAA0000A1Z5', stat
 export const DAY = {
   opening: 2000,
   events: [
-    { t: '08:40', kind: 'sale', mode: 'cash', amount: 340, note: 'counter sale' }, { t: '09:15', kind: 'sale', mode: 'upi', amount: 520, note: 'counter sale' },
-    { t: '09:50', kind: 'sale', mode: 'cash', amount: 125, note: 'counter sale' }, { t: '10:30', kind: 'sale', mode: 'cash', amount: 860, note: 'counter sale' },
-    { t: '11:05', kind: 'supplier', mode: 'cash', amount: 3200, note: 'Shree Ganesh Traders, part payment' }, { t: '11:20', kind: 'sale', mode: 'upi', amount: 1340, note: 'counter sale' },
-    { t: '11:45', kind: 'sale', mode: 'cash', amount: 220, note: 'counter sale' }, { t: '12:10', kind: 'payment', mode: 'upi', amount: 500, note: 'Meena Patil, udhaar' },
-    { t: '12:30', kind: 'sale', mode: 'cash', amount: 95, note: 'counter sale' }, { t: '13:15', kind: 'expense', mode: 'cash', amount: 100, note: 'porter (hamaal)' },
-    { t: '13:40', kind: 'sale', mode: 'cash', amount: 1450, note: 'counter sale' }, { t: '14:20', kind: 'sale', mode: 'upi', amount: 280, note: 'counter sale' },
-    { t: '15:40', kind: 'sale', mode: 'cash', amount: 200, note: 'counter sale' }, { t: '16:05', kind: 'sale', mode: 'cash', amount: 610, note: 'counter sale' },
-    { t: '16:30', kind: 'expense', mode: 'cash', amount: 60, note: 'chai' }, { t: '17:10', kind: 'sale', mode: 'upi', amount: 960, note: 'counter sale' },
-    { t: '17:35', kind: 'sale', mode: 'cash', amount: 75, note: 'counter sale' }, { t: '18:20', kind: 'sale', mode: 'cash', amount: 1180, note: 'counter sale' },
-    { t: '19:05', kind: 'sale', mode: 'upi', amount: 150, note: 'counter sale' }, { t: '19:40', kind: 'sale', mode: 'cash', amount: 430, note: 'counter sale' },
-    { t: '20:10', kind: 'sale', mode: 'cash', amount: 265, note: 'counter sale' },
+    { t: soFar('08:40'), h: '08:40', kind: 'sale', mode: 'cash', amount: 340, note: 'counter sale' }, { t: soFar('09:15'), h: '09:15', kind: 'sale', mode: 'upi', amount: 520, note: 'counter sale' },
+    { t: soFar('09:50'), h: '09:50', kind: 'sale', mode: 'cash', amount: 125, note: 'counter sale' }, { t: soFar('10:30'), h: '10:30', kind: 'sale', mode: 'cash', amount: 860, note: 'counter sale' },
+    { t: soFar('11:05'), h: '11:05', kind: 'supplier', mode: 'cash', amount: 3200, note: 'Shree Ganesh Traders, part payment' }, { t: soFar('11:20'), h: '11:20', kind: 'sale', mode: 'upi', amount: 1340, note: 'counter sale' },
+    { t: soFar('11:45'), h: '11:45', kind: 'sale', mode: 'cash', amount: 220, note: 'counter sale' }, { t: soFar('12:10'), h: '12:10', kind: 'payment', mode: 'upi', amount: 500, note: 'Meena Patil, udhaar' },
+    { t: soFar('12:30'), h: '12:30', kind: 'sale', mode: 'cash', amount: 95, note: 'counter sale' }, { t: soFar('13:15'), h: '13:15', kind: 'expense', mode: 'cash', amount: 100, note: 'porter (hamaal)' },
+    { t: soFar('13:40'), h: '13:40', kind: 'sale', mode: 'cash', amount: 1450, note: 'counter sale' }, { t: soFar('14:20'), h: '14:20', kind: 'sale', mode: 'upi', amount: 280, note: 'counter sale' },
+    { t: soFar('15:40'), h: '15:40', kind: 'sale', mode: 'cash', amount: 200, note: 'counter sale' }, { t: soFar('16:05'), h: '16:05', kind: 'sale', mode: 'cash', amount: 610, note: 'counter sale' },
+    { t: soFar('16:30'), h: '16:30', kind: 'expense', mode: 'cash', amount: 60, note: 'chai' }, { t: soFar('17:10'), h: '17:10', kind: 'sale', mode: 'upi', amount: 960, note: 'counter sale' },
+    { t: soFar('17:35'), h: '17:35', kind: 'sale', mode: 'cash', amount: 75, note: 'counter sale' }, { t: soFar('18:20'), h: '18:20', kind: 'sale', mode: 'cash', amount: 1180, note: 'counter sale' },
+    { t: soFar('19:05'), h: '19:05', kind: 'sale', mode: 'upi', amount: 150, note: 'counter sale' }, { t: soFar('19:40'), h: '19:40', kind: 'sale', mode: 'cash', amount: 430, note: 'counter sale' },
+    { t: soFar('20:10'), h: '20:10', kind: 'sale', mode: 'cash', amount: 265, note: 'counter sale' },
   ],
 };
 
 // payment messages on the shop phone today (samples, in the formats banks send)
 export const INBOX = [
-  { at: '12:09', from: 'AX-HDFCBK', text: 'Rs.500.00 credited to a/c XX4417 on 23-12-26 by UPI Ref No 635712409983 from MEENA PATIL (meena.p@okaxis).' },
-  { at: '15:52', from: 'VM-HDFCBK', text: 'Rs.150.00 credited to a/c XX4417 on 23-12-26 by UPI Ref No 635715520187 from RAVI KUMAR (ravik@ybl).' },
-  { at: '16:48', from: 'AD-HDFCBK', text: 'Rs.640.00 credited to a/c XX4417 on 23-12-26 by UPI Ref No 635716671204 from JOSEPH DSOUZA (josephd@oksbi).' },
-  { at: '17:02', from: 'JD-PAYTMB', text: 'IQBAL SHAIKH has requested money of Rs.1,200.00 from you on UPI. Approve only if you want to PAY. Ref 635717003311' },
+  { at: soFar('12:09'), from: 'AX-HDFCBK', text: `Rs.500.00 credited to a/c XX4417 on ${sms} by UPI Ref No ${REF.meena} from MEENA PATIL (meena.p@okaxis).` },
+  { at: soFar('15:52'), from: 'VM-HDFCBK', text: `Rs.150.00 credited to a/c XX4417 on ${sms} by UPI Ref No ${REF.ravi} from RAVI KUMAR (ravik@ybl).` },
+  { at: soFar('16:48'), from: 'AD-HDFCBK', text: `Rs.640.00 credited to a/c XX4417 on ${sms} by UPI Ref No ${REF.joseph} from JOSEPH DSOUZA (josephd@oksbi).` },
+  { at: soFar('17:02'), from: 'JD-PAYTMB', text: `IQBAL SHAIKH has requested money of Rs.1,200.00 from you on UPI. Approve only if you want to PAY. Ref ${REF.iqbal}` },
 ];
 // UPI refs already used on an earlier entry (an old screenshot shown again points to one of these)
-export const USED_REFS = ['635502118764'];
+export const USED_REFS = [REF.old];
 
 // orders that came in on WhatsApp this morning (samples)
 export const ORDERS_IN = [
-  { from: 'Meena Patil', at: '08:12', text: 'Bhaiya 2 kilo cheeni, 1 tel aur 2 packet doodh bhej do, khate mein likh lena' },
-  { from: "Joseph D'Souza", at: '08:30', text: 'Hi, need 1 Aashirvaad atta 5kg, 3 butter and 2 Parle-G. Will pay on UPI' },
-  { from: 'Iqbal Shaikh', at: '08:47', voice: true, text: 'ek kilo toor dal, do sabun, aur ek chai patti, cash dunga' },
-  { from: 'Lakshmi Iyer', at: '09:03', text: '10 kilo atta, 1 kg gud and 2 thums up please. Khata' },
+  { from: 'Meena Patil', at: soFar('08:12'), text: 'Bhaiya 2 kilo cheeni, 1 tel aur 2 packet doodh bhej do, khate mein likh lena' },
+  { from: "Joseph D'Souza", at: soFar('08:30'), text: 'Hi, need 1 Aashirvaad atta 5kg, 3 butter and 2 Parle-G. Will pay on UPI' },
+  { from: 'Iqbal Shaikh', at: soFar('08:47'), voice: true, text: 'ek kilo toor dal, do sabun, aur ek chai patti, cash dunga' },
+  { from: 'Lakshmi Iyer', at: soFar('09:03'), text: '10 kilo atta, 1 kg gud and 2 thums up please. Khata' },
 ];
 
 // a sample wholesale bill (what a photo of it would read as)
 export const SAMPLE_BILL = `SHREE GANESH TRADERS
 Wholesale Grocery, Andheri East
 GSTIN 27AAAAA0000A1Z5 (sample)
-Bill No: SGT/2412   Date: 23/12/2026
+Bill No: SGT/2412   Date: ${dmy(T0, '/')}
 Item                  HSN   Qty   Rate     Amount
 Aashirvaad Atta 5kg   1101   8    238.00   1904.00
 Sugar 1kg             1701   20    41.00    820.00

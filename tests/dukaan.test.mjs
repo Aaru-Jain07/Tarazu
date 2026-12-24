@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gstSplit, gstBill, gstPeriod, parseOrder, parseBankSms, parseScreenshotText, checkPayment, gallaClose, spokenAmount, supplierOrders, parseSupplierBill } from '../web/js/dukaan.js';
-import { CATALOGUE, CUSTOMERS, DAY, INBOX, USED_REFS, ORDERS_IN, SAMPLE_BILL, SUPPLIERS, SHOP, MONTHS, GST_SETUP } from '../web/js/shop.js';
+import { CATALOGUE, CUSTOMERS, DAY, INBOX, USED_REFS, ORDERS_IN, SAMPLE_BILL, SUPPLIERS, SHOP, MONTHS, GST_SETUP, REF } from '../web/js/shop.js';
 
 const names = CUSTOMERS.map(c => c.name);
 const ctx = { catalogue: CATALOGUE, customers: names };
@@ -48,20 +48,20 @@ test('orders: grams, unknown items, missing customer and stock', () => {
 
 test('payments: bank SMS reading', () => {
   const s = parseBankSms(INBOX[0]);
-  assert.deepEqual([s.kind, s.amount, s.ref, s.name, s.vpa], ['credit', 500, '635712409983', 'MEENA PATIL', 'meena.p@okaxis']);
+  assert.deepEqual([s.kind, s.amount, s.ref, s.name, s.vpa], ['credit', 500, REF.meena, 'MEENA PATIL', 'meena.p@okaxis']);
   const rq = parseBankSms(INBOX[3]); assert.equal(rq.kind, 'request'); assert.equal(rq.amount, 1200); assert.equal(rq.name, 'IQBAL SHAIKH');
 });
 test('payments: real, edited, old, fake, pending, PIN trick, collect request', () => {
-  assert.equal(checkPayment({ amount: 640, ref: '635716671204' }, INBOX, USED_REFS).status, 'verified');
-  const ed = checkPayment({ amount: 1500, ref: '635715520187' }, INBOX, USED_REFS); assert.equal(ed.status, 'amount'); assert.match(ed.title, /₹150/);
-  assert.equal(checkPayment({ amount: 800, ref: '635502118764' }, INBOX, USED_REFS).status, 'reused');
-  assert.equal(checkPayment({ amount: 950, ref: '635799990001' }, INBOX, USED_REFS).status, 'missing');
-  assert.equal(checkPayment({ amount: 640, ref: '635716671204', status: 'pending' }, INBOX, USED_REFS).status, 'pending');
+  assert.equal(checkPayment({ amount: 640, ref: REF.joseph }, INBOX, USED_REFS).status, 'verified');
+  const ed = checkPayment({ amount: 1500, ref: REF.ravi }, INBOX, USED_REFS); assert.equal(ed.status, 'amount'); assert.match(ed.title, /₹150/);
+  assert.equal(checkPayment({ amount: 800, ref: REF.old }, INBOX, USED_REFS).status, 'reused');
+  assert.equal(checkPayment({ amount: 950, ref: REF.fake }, INBOX, USED_REFS).status, 'missing');
+  assert.equal(checkPayment({ amount: 640, ref: REF.joseph, status: 'pending' }, INBOX, USED_REFS).status, 'pending');
   assert.equal(checkPayment({ amount: 2000, pinTrap: true }, INBOX, USED_REFS).status, 'pin-trap');
   assert.equal(checkPayment({ amount: 1200 }, INBOX, USED_REFS).status, 'request');
   assert.equal(checkPayment({ amount: 150, name: 'Ravi', at: '15:50' }, INBOX, USED_REFS).status, 'likely');
-  const sc = parseScreenshotText('Payment Successful\n₹ 1,500\nPaid to LAXMI KIRANA\nUPI transaction ID 635715520187');
-  assert.deepEqual([sc.amount, sc.ref, sc.status], [1500, '635715520187', 'success']);
+  const sc = parseScreenshotText('Payment Successful\n₹ 1,500\nPaid to LAXMI KIRANA\nUPI transaction ID ' + REF.ravi);
+  assert.deepEqual([sc.amount, sc.ref, sc.status], [1500, REF.ravi, 'success']);
   assert.equal(parseScreenshotText('To receive ₹2000 enter your UPI PIN').pinTrap, true);
 });
 
@@ -85,7 +85,7 @@ test('supplier orders are grouped by supplier, in their language', () => {
 
 test('supplier bill: lines, HSN skipped, total checked, margin', () => {
   const b = parseSupplierBill(SAMPLE_BILL, CATALOGUE);
-  assert.equal(b.supplier, 'SHREE GANESH TRADERS'); assert.equal(b.billNo, 'SGT/2412'); assert.equal(b.date, '23/12/2026'); assert.equal(b.gstin, '27AAAAA0000A1Z5');
+  assert.equal(b.supplier, 'SHREE GANESH TRADERS'); assert.equal(b.billNo, 'SGT/2412'); assert.equal(b.date, SHOP.today.split('-').reverse().join('/')); assert.equal(b.gstin, '27AAAAA0000A1Z5');
   assert.deepEqual(b.lines.map(l => [l.id, l.qty, l.amount]), [['atta', 8, 1904], ['sugar', 20, 820], ['dal', 10, 1520], ['maida', 10, 420], ['salt', 12, 288], ['jaggery', 5, 320]]);
   assert.equal(b.total, 5272); assert.equal(b.totalOk, true); assert.ok(b.lines.every(l => l.check));
   assert.equal(b.margin.find(m => m.id === 'atta').marginPct, 10);

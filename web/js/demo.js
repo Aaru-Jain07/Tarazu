@@ -7,6 +7,8 @@ import { SFX, unlock } from './audio.js';
 import { whyBtn } from './motion.js';
 import { initDay } from './day.js';
 import { DAY } from './shop.js';
+import { festivalOn } from './engine.js';
+import { inDaysText, timeIST } from './clock.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
@@ -127,7 +129,7 @@ async function save(r) {
   if (r.questions.length) { toast(r.questions[0].text); SFX.warn(); return; }
   if (r.people.some(p => p.who.startsWith('__') && !answers.who[p.who])) { toast('Whose khata is this?'); SFX.warn(); return; }
   let firstType = null, n0 = S.ledger.length;
-  const said = ($('#said').value || '').toLowerCase(), payMode = /upi|gpay|phonepe|paytm|online|qr/.test(said) ? 'upi' : 'cash', now = new Date().toTimeString().slice(0, 5);
+  const said = ($('#said').value || '').toLowerCase(), payMode = /upi|gpay|phonepe|paytm|online|qr/.test(said) ? 'upi' : 'cash', now = timeIST();
   for (const p of r.people) {
     const name = answers.who[p.who] || p.who, c = S.customers.find(x => x.name === name);
     // galla: goods paid on the spot are a sale in cash/UPI; the rest of the bill goes on the khata; extra money is udhaar paid back
@@ -178,7 +180,7 @@ function showOrder() {
   $('#orderCard').innerHTML = `<h3>${esc(p.c.name)}</h3>
     <div class="kv"><span>Supplier comes in</span><b>${p.s.daysToSupplier} days, then every ${p.s.cycle}</b></div>
     <div class="kv"><span>Likely sales till the visit after <span id="whyStock"></span></span><b>${p.r.p10}–${p.r.p90} (most likely ${p.r.p50})</b></div>
-    ${p.r.festival ? `<div class="kv"><span>Festival</span><b><span class="fest">${p.r.festival.name}, in ${p.r.festival.inDays} days</span></b></div>` : ''}
+    ${p.r.festival ? `<div class="kv"><span>Festival</span><b><span class="fest">${p.r.festival.name}, ${inDaysText(p.r.festival.inDays)}</span></b></div>` : ''}
     <div class="kv"><span>On the shelf</span><b>${p.s.onShelf}</b></div>
     <p style="margin:12px 0 6px;font-weight:700">How many ${p.c.pack}-packs to order? <span class="note">(Tarazu suggests ${base.plan}; you decide)</span></p>
     <div class="qty"><button id="qm" aria-label="Fewer">−</button><input type="number" id="qv" value="${chosen}" min="0" max="40" aria-label="Packs"><button id="qp" aria-label="More">+</button></div>
@@ -207,7 +209,7 @@ function renderCust() {
 function showCust(id) {
   S.sel.cust = id; $$('#custT tr.click').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === id));
   const c = S.customers.find(x => x.id === id), b = bharosa(c);
-  const gate = reminderAllowed({ now: new Date(), lastSentDaysAgo: c.lastReminderDaysAgo, sentThisWeek: c.remindersThisWeek });
+  const gate = reminderAllowed({ now: new Date(), lastSentDaysAgo: c.lastReminderDaysAgo, sentThisWeek: c.remindersThisWeek, festivalToday: !!festivalOn(SHOP.today) });
   const text = reminderText(c.lang, c.name.split(' ')[0], b.outstanding, SHOP.name);
   $('#custCard').innerHTML = `<div class="cust">${ring(b.score, b.band)}<div><h3 style="margin:0">${esc(c.name)}</h3><span class="band-t ${b.band}">${b.band}</span> · <span class="note">customer for ${c.monthsAsCustomer} months</span></div></div>
     <div class="kv" style="margin-top:12px"><span>Owes now</span><b>${inr(b.outstanding)}</b></div>

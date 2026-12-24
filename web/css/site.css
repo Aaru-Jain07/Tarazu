@@ -257,3 +257,6 @@ footer{position:relative;z-index:2;background:var(--green2);color:#bdd6c5;paddin
 .gt{gap:0!important}.gt>div{display:grid;grid-template-columns:1fr 44px;align-items:baseline;padding:4px 0 2px;transition:opacity .3s}.gt.c>div{grid-template-columns:1fr 40px 98px}.gt .wait{opacity:.38}.gt span{color:#cfe3d4}.gt b{font:400 23px/1.1 var(--disp);color:#fff;text-align:right}.gt i{font-style:normal;text-align:right;font-size:14.5px;color:#a9c8b4}.gt .bad span,.gt .bad b,.gt .bad i{color:#ffb3a6;font-weight:600}.gt .bad b{font-weight:400}
 .pay{display:flex;align-items:baseline;gap:12px;margin-top:12px}.pay b{font:400 46px/1 var(--disp);color:var(--haldi)}.pay s{color:#a9c8b4;font-size:19px}
 @media(max-width:900px),(max-aspect-ratio:1/1){.gali-pin{align-items:flex-end;padding:0 12px 14px;background:var(--green2)}.gali canvas{height:56%;bottom:auto}.gali-card{width:100%;padding:16px 20px 18px;min-height:46%}.gali-card::before,.gali-card::after{display:none}.gali-card .painted{display:none}.gali-card h2{font-size:30px}.gali-card p{font-size:16px}.gt>div{padding:2px 0 0}.gali-card .pay b{font-size:36px}}
+
+.now-line{margin-right:auto;margin-left:22px;font-size:15.5px}.now-line b{font-weight:600}
+@media(max-width:900px){.now-line{margin:4px 0 8px;order:3;width:100%}}

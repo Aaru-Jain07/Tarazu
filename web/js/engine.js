@@ -2,6 +2,7 @@
 // Every number Tarazu shows comes from here, so the same code runs in the browser, in the tests and in Munim ji's answers.
 
 // The sentence reader (numbers in every script, clauses, who-did-what, the calculation) lives in understand.js
+import { todayIST } from './clock.js';
 export { normDigits, readNumber, understand, calculate, verifyAI, parseEntry } from './understand.js';
 
 // ───────── seeded randomness (same sample shop on every visit) ─────────
@@ -10,21 +11,31 @@ const quantile = (xs, q) => { const s = [...xs].sort((a, b) => a - b); const p =
 export const median = xs => quantile(xs, .5);
 
 // ───────── Stock: a likely RANGE, not one number ─────────
-// Festivals that move kirana demand (dates are the 2026–27 calendar); lift is a planning assumption the owner can change.
-export const FESTIVALS = [
-  { name: 'Makar Sankranti', date: '2027-01-14', lift: { sugar: 1.6, til: 2.5, jaggery: 2.2, oil: 1.2 } },
-  { name: 'Holi', date: '2027-03-22', lift: { sugar: 1.4, maida: 1.5, oil: 1.3, snacks: 1.5 } },
-  { name: 'Eid-ul-Fitr', date: '2027-03-10', lift: { sugar: 1.5, vermicelli: 2.5, milk: 1.4, oil: 1.2 } },
-  { name: 'Christmas', date: '2026-12-25', lift: { maida: 1.4, sugar: 1.3, butter: 1.5 } },
+// Festivals that move kirana demand. Fixed ones are worked out for any year; moon-based dates are listed (Eid can move a day
+// with the moon). The lift is a planning assumption the owner can change.
+const FIXED = [
+  { name: 'Makar Sankranti', on: '01-14', lift: { sugar: 1.6, til: 2.5, jaggery: 2.2, oil: 1.2 } },
+  { name: 'Christmas', on: '12-25', lift: { maida: 1.4, sugar: 1.3, butter: 1.5 } },
 ];
-export function upcomingFestival(today, days, tag) {
-  const t0 = new Date(today).getTime();
-  return FESTIVALS.map(f => ({ ...f, inDays: Math.round((new Date(f.date).getTime() - t0) / 864e5) }))
-    .filter(f => f.inDays >= 0 && f.inDays <= days && f.lift[tag]).sort((a, b) => a.inDays - b.inDays)[0] || null;
+const MOON = [
+  { name: 'Holi', dates: ['2027-03-22', '2028-03-11'], lift: { sugar: 1.4, maida: 1.5, oil: 1.3, snacks: 1.5 } },
+  { name: 'Eid-ul-Fitr', dates: ['2027-03-10', '2028-02-27'], lift: { sugar: 1.5, vermicelli: 2.5, milk: 1.4, oil: 1.2 } },
+  { name: 'Gudi Padwa', dates: ['2027-04-07'], lift: { sugar: 1.4, jaggery: 1.5, dal: 1.3 } },
+  { name: 'Raksha Bandhan', dates: ['2027-08-17', '2028-08-05'], lift: { sugar: 1.4, maida: 1.2, milk: 1.3 } },
+  { name: 'Ganesh Chaturthi', dates: ['2027-09-04', '2028-08-23'], lift: { sugar: 1.5, jaggery: 2, maida: 1.4, oil: 1.3 } },
+  { name: 'Dussehra', dates: ['2027-10-09'], lift: { sugar: 1.4, maida: 1.3, oil: 1.2 } },
+  { name: 'Diwali', dates: ['2027-10-29', '2028-10-17'], lift: { sugar: 1.8, maida: 1.8, oil: 1.6, butter: 1.4, atta: 1.2 } },
+];
+export function festivals(today = todayIST()) {
+  const y = +today.slice(0, 4), t0 = Date.parse(today);
+  return [...FIXED.flatMap(f => [y, y + 1].map(n => ({ name: f.name, date: `${n}-${f.on}`, lift: f.lift }))), ...MOON.flatMap(f => f.dates.map(date => ({ name: f.name, date, lift: f.lift })))]
+    .map(f => ({ ...f, inDays: Math.round((Date.parse(f.date) - t0) / 864e5) })).filter(f => f.inDays >= 0).sort((a, b) => a.inDays - b.inDays);
 }
+export const upcomingFestival = (today, days, tag) => festivals(today).find(f => f.inDays <= days && f.lift[tag]) || null;
+export const festivalOn = day => festivals(day).find(f => f.inDays === 0) || null;
 
 // sales: last N days of units (oldest first); dow factors from the history; bootstrap the residuals for the range.
-export function forecastRange({ sales, horizon, today = '2026-12-23', tag = '', sims = 400, seed = 7 }) {
+export function forecastRange({ sales, horizon, today = todayIST(), tag = '', sims = 400, seed = 7 }) {
   const n = sales.length, dowOf = i => (new Date(new Date(today).getTime() - (n - 1 - i) * 864e5).getDay());
   const level = median(sales.slice(-28));
   const byDow = Array.from({ length: 7 }, () => []);

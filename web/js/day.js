@@ -2,13 +2,14 @@
 // galla closing and GST. All maths comes from dukaan.js; this file only draws and wires the screens.
 import { lang, SPEECH } from './i18n.js';
 import { SFX } from './audio.js';
+import { soFar, timeIST } from './clock.js';
 import { gstBill, gstSplit, gstPeriod, SCHEMES, parseOrder, orderReply, parseScreenshotText, checkPayment, parseBankSms, gallaClose, spokenAmount, NOTES, supplierOrders, parseSupplierBill } from './dukaan.js';
-import { SHOP, CATALOGUE, STOCK, MONTHS, SUPPLIERS, GST_SETUP, INBOX, USED_REFS, ORDERS_IN, SAMPLE_BILL, DAY } from './shop.js';
+import { SHOP, CATALOGUE, STOCK, MONTHS_SO_FAR, REF, SUPPLIERS, GST_SETUP, INBOX, USED_REFS, ORDERS_IN, SAMPLE_BILL, DAY } from './shop.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const inr = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const now = () => new Date().toTimeString().slice(0, 5);
+const now = () => timeIST();
 const cat = id => CATALOGUE.find(c => c.id === id);
 const reveal = sel => { if (innerWidth < 760) $(sel)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 let A, S;
@@ -113,12 +114,12 @@ async function handOver(total) {
 
 // ───────────────────────── Paisa aaya? ─────────────────────────
 const SHOTS = [
-  { who: "Joseph D'Souza", app: 'GPay', c: '#1a73e8', amount: 640, ref: '635716671204', status: 'success', at: '16:47' },
-  { who: 'Ravi Kumar', app: 'PhonePe', c: '#5f259f', amount: 1500, ref: '635715520187', status: 'success', at: '15:51' },
-  { who: 'Meena Patil', app: 'Paytm', c: '#00b9f1', amount: 800, ref: '635502118764', status: 'success', at: 'Yesterday' },
-  { who: 'Lakshmi Iyer', app: 'GPay', c: '#1a73e8', amount: 950, ref: '635799990001', status: 'success', at: '17:20' },
-  { who: 'Ravi Kumar', app: 'PhonePe', c: '#5f259f', amount: 400, ref: '635718804410', status: 'pending', at: '17:31' },
-  { who: 'Iqbal Shaikh', say: '"Bhai, ₹1,200 ki request bheji hai, accept kar lo"', amount: 1200, at: '17:02' },
+  { who: "Joseph D'Souza", app: 'GPay', c: '#1a73e8', amount: 640, ref: REF.joseph, status: 'success', at: soFar('16:47') },
+  { who: 'Ravi Kumar', app: 'PhonePe', c: '#5f259f', amount: 1500, ref: REF.ravi, status: 'success', at: soFar('15:51') },
+  { who: 'Meena Patil', app: 'Paytm', c: '#00b9f1', amount: 800, ref: REF.old, status: 'success', at: 'Yesterday' },
+  { who: 'Lakshmi Iyer', app: 'GPay', c: '#1a73e8', amount: 950, ref: REF.fake, status: 'success', at: soFar('17:20') },
+  { who: 'Ravi Kumar', app: 'PhonePe', c: '#5f259f', amount: 400, ref: REF.pending, status: 'pending', at: soFar('17:31') },
+  { who: 'Iqbal Shaikh', say: '"Bhai, ₹1,200 ki request bheji hai, accept kar lo"', amount: 1200, at: soFar('17:02') },
   { who: 'Unknown caller', say: '"Sir, cashback of ₹2,000: enter your UPI PIN to receive it"', amount: 2000, pinTrap: true },
 ];
 let lastClaim = null;
@@ -236,10 +237,10 @@ function closeGalla(quiet = false) {
 
 // ───────────────────────── GST (Pakka tab) ─────────────────────────
 function renderGst() {
-  const g = gstPeriod({ months: MONTHS, mix: GST_SETUP.mix, scheme: S.scheme, today: SHOP.today });
+  const g = gstPeriod({ months: MONTHS_SO_FAR, mix: GST_SETUP.mix, scheme: S.scheme, today: SHOP.today });
   const lakh = n => '₹' + (n / 100000).toFixed(1) + ' lakh';
   const billed = S.bills.reduce((s, b) => s + b.total, 0);
-  $('#gstCard').innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>GST, worked out from the khata</h3><p class="note">Every bill carries its GST. Here are the figures a return needs for ${g.month} ${SHOP.today.slice(0, 4)}. Sample shop, sample sales mix.</p></div>
+  $('#gstCard').innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>GST, worked out from the khata</h3><p class="note">Every bill carries its GST. Here are the figures a return needs for ${g.month} ${SHOP.today.slice(0, 4)}, up to today. Sample shop, sample sales mix.</p></div>
       <div class="seg" id="gstScheme">${Object.entries(SCHEMES).map(([k, v]) => `<button data-s="${k}" class="${S.scheme === k ? 'on' : ''}">${v.label}</button>`).join('')}</div></div>
     <div class="gate ${g.needsReg && S.scheme === 'none' ? 'no' : 'ok'}">Sales this year, projected: <b>${lakh(g.yearSales)}</b>. GST registration is needed above ${lakh(g.regLimit)} for a shop selling goods in ${GST_SETUP.state}; the composition scheme is open up to ${lakh(g.compLimit)}.${S.scheme === 'none' && g.needsReg ? ' This shop should register.' : ''}</div>
     <div class="grid2" style="margin-top:12px"><div>

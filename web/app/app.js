@@ -1,12 +1,12 @@
 // Tarazu, the app. One box takes everything: a sentence, a pasted WhatsApp order or bank SMS, or a photo of a bill.
 // brain.js hears, store.js keeps, this file asks, reads back and draws. Nothing is written until the owner says so.
 import { hear, tok, shift } from '../js/brain.js';
-import { Books } from '../js/store.js';
+import { Books, dayOf } from '../js/store.js';
 import { dockScale } from '../js/film.js';
-import { forecastRange, orderAdvice, bharosa, reminderText, reminderAllowed } from '../js/engine.js';
+import { forecastRange, orderAdvice, bharosa, reminderText, reminderAllowed, festivalOn } from '../js/engine.js';
 import { parseOrder, orderReply, parseBankSms, parseScreenshotText, checkPayment, parseSupplierBill, supplierOrders, gstPeriod } from '../js/dukaan.js';
 import { readCount, checkDelivery, claimText, planBudget, schemeCheck, readScheme, readBudget, rankToday } from '../js/maal.js';
-import { STOCK, CUSTOMERS, ORDERS_IN, SAMPLE_BILL, INBOX, MONTHS, GST_SETUP } from '../js/shop.js';
+import { STOCK, CUSTOMERS, ORDERS_IN, SAMPLE_BILL, INBOX, MONTHS_SO_FAR, REF, GST_SETUP } from '../js/shop.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const inr = n => (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
@@ -143,9 +143,10 @@ function warn(why) {
 
 // ───────── answers, always worked out from the entries ─────────
 const how = s => `<details class="src"><summary>${T('Kaise pata?', 'कैसे पता?', 'How do I know?')}</summary>${s}</details>`;
+const festWhen = n => n === 0 ? T('aaj hai', 'आज है', 'is today') : n === 1 ? T('kal hai', 'कल है', 'is tomorrow') : T(`${n} din mein`, `${n} दिन में`, `in ${n} days`);
 function restock() { // sample shop: sales history and festivals; your own shop: what sold out or ran low
   const S = B.state(), plan = {}, why = {};
-  if (B.d.mode === 'sample') STOCK.forEach(s => { const it = B.item(s.id), h = s.daysToSupplier + s.cycle, r = forecastRange({ sales: s.sales, horizon: h, today: B.today, tag: it.tag }), a = orderAdvice({ range: r, onShelf: S.shelf[s.id], packSize: it.pack, chosenPacks: 0 }); if (a.plan) { plan[s.id] = a.plan; why[s.id] = T(`${h} din mein ${r.p10} se ${r.p90} bikega, shelf par ${S.shelf[s.id]}`, `${h} दिन में ${r.p10} से ${r.p90} बिकेगा, शेल्फ पर ${S.shelf[s.id]}`, `${r.p10} to ${r.p90} will sell in ${h} days, ${S.shelf[s.id]} on the shelf`); } });
+  if (B.d.mode === 'sample') STOCK.forEach(s => { const it = B.item(s.id), h = s.daysToSupplier + s.cycle, r = forecastRange({ sales: s.sales, horizon: h, today: B.today, tag: it.tag }), a = orderAdvice({ range: r, onShelf: S.shelf[s.id], packSize: it.pack, chosenPacks: 0 }); if (a.plan) { plan[s.id] = a.plan; why[s.id] = T(`${h} din mein ${r.p10} se ${r.p90} bikega, shelf par ${S.shelf[s.id]}`, `${h} दिन में ${r.p10} से ${r.p90} बिकेगा, शेल्फ पर ${S.shelf[s.id]}`, `${r.p10} to ${r.p90} will sell in ${h} days, ${S.shelf[s.id]} on the shelf`) + (r.festival ? `. ${r.festival.name} ${festWhen(r.festival.inDays)}` : ''); } });
   B.d.items.forEach(i => { if (!plan[i.id] && S.shelf[i.id] === 0 && (B.d.mode === 'sample' || S.sold[i.id] || B.d.entries.some(e => e.kind === 'soldout' && e.data.item === i.id && !S.gone.has(e.id)))) { plan[i.id] = 1; why[i.id] = T('khatam hai', 'खत्म है', 'sold out'); } });
   return { plan, why };
 }
@@ -288,7 +289,7 @@ const MOMENTS = [
   { n: ['Maal aaya: ginti aur bill milao', 'माल आया: गिनती और बिल मिलाओ', 'Goods arrive: count against the bill'], s: SAMPLE_BILL },
   { n: ['Poora din, ek saans mein', 'पूरा दिन, एक साँस में', 'A whole day in one breath'], s: 'aaj galle mein 580 hai, Ravi ne 500 ka saman liya 200 diye, maida khatam, light bill 900 diya, chhotu ko 500 advance' },
   { n: ['WhatsApp par order aaya', 'व्हाट्सऐप पर ऑर्डर आया', 'An order comes on WhatsApp'], s: 'Meena: ' + ORDERS_IN[0].text },
-  { n: ['Customer ne screenshot dikhaya', 'ग्राहक ने स्क्रीनशॉट दिखाया', 'A customer shows a screenshot'], s: 'Payment Successful\n₹1,500\nPaid to LAXMI KIRANA\nUPI transaction ID 635715520187' },
+  { n: ['Customer ne screenshot dikhaya', 'ग्राहक ने स्क्रीनशॉट दिखाया', 'A customer shows a screenshot'], s: `Payment Successful\n₹1,500\nPaid to LAXMI KIRANA\nUPI transaction ID ${REF.ravi}` },
   { n: ['Bank ka message aaya', 'बैंक का मैसेज आया', 'A bank message arrives'], s: INBOX[2].text },
   { n: ['"Galti se bhej diya, wapas karo"', '"गलती से भेज दिया, वापस करो"', '"Sent by mistake, return it"'], s: 'usne galti se 5000 bheja, wapas maang raha hai' },
   { n: ['5,000 mein kya mangaun?', '5,000 में क्या मँगाऊँ?', 'What should I buy with ₹5,000?'], s: '5000 mein kya mangaun?' }, { n: ['Maida 40 par 4 free, loon?', 'मैदा 40 पर 4 फ्री, लूँ?', 'Maida, buy 40 get 4 free?'], s: 'maida 40 par 4 free, loon?' }, { n: ['Dukaan band karo', 'दुकान बंद करो', 'Close the shop'], s: 'dukaan band karo' },
@@ -296,7 +297,7 @@ const MOMENTS = [
 ];
 function head() {
   const S = B.state(), D = S.day, owed = Object.values(S.people).reduce((s, p) => s + Math.max(0, p.due), 0);
-  $('#shopBtn').textContent = B.d.shop.name; $('#sum').innerHTML = `<span>${T('Bikri', 'बिक्री', 'Sales')}<b>${inr(D.total)}</b></span><span>${T('Galla', 'गल्ला', 'Cash')}<b>${inr(D.cash)}</b></span><span>${T('Baaki', 'बाकी', 'Owed')}<b>${inr(owed)}</b></span>`;
+  $('#shopBtn').textContent = B.d.shop.name; $('#sum').innerHTML = `<span class="day">${new Date(B.today + 'T12:00:00').toLocaleDateString(L === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span><span>${T('Bikri', 'बिक्री', 'Sales')}<b>${inr(D.total)}</b></span><span>${T('Galla', 'गल्ला', 'Cash')}<b>${inr(D.cash)}</b></span><span>${T('Baaki', 'बाकी', 'Owed')}<b>${inr(owed)}</b></span>`;
   const g = D.goods, m = D.money, d = g - m; $('#weights').innerHTML = `<div>${T('Maal gaya', 'माल गया', 'Goods out')}<b>${inr(g)}</b></div><div>${T('Paisa aaya', 'पैसा आया', 'Money in')}<b>${inr(m)}</b></div><p>${d > 0 ? T(`Aaj ${inr(d)} khate par gaya`, `आज ${inr(d)} खाते पर गया`, `${inr(d)} went on the khata today`) : d < 0 ? T(`Aaj ${inr(-d)} purana udhaar aaya`, `आज ${inr(-d)} पुराना उधार आया`, `${inr(-d)} of old udhaar came back today`) : T('Aaj ka taraju barabar', 'आज का तराजू बराबर', 'Level today')}</p>`;
 }
 const customerFor = p => { const c = CUSTOMERS.find(c => c.name === p.name), day = d => Math.round((new Date(B.today) - new Date(d)) / 864e5), history = p.log.flatMap(e => [e.data.bill > e.data.paid ? { type: 'credit', amount: e.data.bill - e.data.paid, day: day(e.day) } : null, e.data.paid > e.data.bill ? { type: 'payment', amount: e.data.paid - e.data.bill, day: day(e.day) } : null].filter(Boolean)); const months = Math.max(1, Math.round((history[0]?.day || 0) / 30)); return { history, promises: B.d.mode === 'sample' && c ? c.promises : [], monthsAsCustomer: c && B.d.mode === 'sample' ? c.monthsAsCustomer : months, monthlySpend: c && B.d.mode === 'sample' ? c.monthlySpend : p.taken / months }; };
@@ -304,7 +305,7 @@ let open1 = null;
 function vKhata() {
   const S = B.state(), P = Object.values(S.people).sort((a, b) => b.due - a.due), p = open1 && S.people[open1];
   if (p) {
-    const t = bharosa(customerFor(p)), when = new Date().getHours(), sent = B.d.entries.filter(e => e.kind === 'nudge' && e.data.who === p.name), ago = sent.length ? Math.round((new Date(B.today) - new Date(sent[sent.length - 1].day)) / 864e5) : null, gate = reminderAllowed({ now: new Date(), lastSentDaysAgo: ago, sentThisWeek: sent.filter(e => e.day > shift(B.today, -7)).length }), msg = reminderText(L === 'hi' ? 'hi' : 'en', first(p.name), p.due, B.d.shop.name);
+    const t = bharosa(customerFor(p)), when = new Date().getHours(), sent = B.d.entries.filter(e => e.kind === 'nudge' && e.data.who === p.name), ago = sent.length ? Math.round((new Date(B.today) - new Date(sent[sent.length - 1].day)) / 864e5) : null, gate = reminderAllowed({ now: new Date(), lastSentDaysAgo: ago, sentThisWeek: sent.filter(e => e.day > shift(B.today, -7)).length, festivalToday: !!festivalOn(B.today) }), msg = reminderText(L === 'hi' ? 'hi' : 'en', first(p.name), p.due, B.d.shop.name);
     $('#v-khata').innerHTML = `<div class="go" style="margin:0 0 8px"><button class="btn sm ghost" data-back>← ${T('Sab log', 'सब लोग', 'Everyone')}</button></div><h2>${esc(p.name)}</h2><div class="cols"><div class="sheet"><p>${T('Baaki', 'बाकी', 'Owes')}</p><div class="big ${p.due > 0 ? 'red' : ''}">${inr(Math.max(0, p.due))}</div>${p.log.slice(-14).reverse().map(e => `<div class="pl"><b>${nice(e.day)}</b><span class="amt">${inr(e.due)}</span><small>${e.data.bill ? T('liya ', 'लिया ', 'took ') + inr(e.data.bill) : ''}${e.data.bill && e.data.paid ? ', ' : ''}${e.data.paid ? T('diya ', 'दिया ', 'paid ') + inr(e.data.paid) + (e.data.ref ? ' UPI' : '') : ''}</small></div>`).join('')}</div>
       <div><div class="sheet"><h3>Bharosa <span class="band-t ${t.band}">${t.score}/100</span></h3><ul class="why">${t.reasons.map(r => `<li><span class="p ${r.pts >= 0 ? 'g' : 'b'}">${r.pts > 0 ? '+' : ''}${r.pts}</span>${esc(r.text)}</li>`).join('')}</ul><p class="src">${T(`Is hisaab se udhaar ${inr(t.limit)} tak theek hai. Faisla aapka.`, `इस हिसाब से उधार ${inr(t.limit)} तक ठीक है। फैसला आपका।`, `By this, udhaar up to ${inr(t.limit)} is comfortable. The decision is yours.`)}</p></div>
       ${p.due > 0 ? `<div class="sheet"><h3>${T('Pyaar se yaad dilao', 'प्यार से याद दिलाओ', 'A polite reminder')}</h3><div class="msg">${esc(msg)}</div><div class="go">${gate.ok ?? gate.allowed ? `<a class="btn sm" data-nudge="${esc(p.name)}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${T('WhatsApp kholo', 'व्हाट्सऐप खोलो', 'Open WhatsApp')}</a>` : `<p class="gate no">${esc(gate.reason || gate.why || '')}</p>`}</div></div>` : ''}</div></div>`; return;
@@ -320,7 +321,7 @@ function vStock() {
 }
 const KIND = { sale: ['Khata', 'खाता', 'Khata'], counter: ['Bikri', 'बिक्री', 'Sale'], daysale: ['Din ki bikri', 'दिन की बिक्री', 'Day sale'], expense: ['Kharcha', 'खर्च', 'Expense'], staff: ['Helper', 'हेल्पर', 'Helper'], home: ['Ghar', 'घर', 'Home'], delivery: ['Maal aaya', 'माल आया', 'Delivery'], suppay: ['Supplier ko', 'सप्लायर को', 'To supplier'], soldout: ['Khatam', 'खत्म', 'Sold out'], spoiled: ['Kharab', 'खराब', 'Spoiled'], count: ['Galla gina', 'गल्ला गिना', 'Counted'], open: ['Subah ka galla', 'सुबह का गल्ला', 'Opening cash'], remind: ['Yaad', 'याद', 'Reminder'], claim: ['Claim', 'क्लेम', 'Claim'], back: ['Wapas liya', 'वापस लिया', 'Taken back'], done: ['Ho gaya', 'हो गया', 'Done'], nudge: ['Yaad dilaya', 'याद दिलाया', 'Reminded'] };
 function vBooks() {
-  const S = B.state(), mo = B.today.slice(0, 7), own = Object.entries(S.days).filter(([d]) => d.startsWith(mo)).reduce((s, [, d]) => s + (d.total ?? 0), 0), g = gstPeriod({ months: B.d.mode === 'sample' ? MONTHS : [{ label: 'This month', sales: own }], mix: GST_SETUP.mix, scheme: 'composition', today: B.today });
+  const S = B.state(), mo = B.today.slice(0, 7), own = Object.entries(S.days).filter(([d]) => d.startsWith(mo)).reduce((s, [, d]) => s + (d.total ?? 0), 0), g = gstPeriod({ months: B.d.mode === 'sample' ? MONTHS_SO_FAR : [{ label: 'This month', sales: own }], mix: GST_SETUP.mix, scheme: 'composition', today: B.today });
   const E = B.d.entries.filter(e => e.day === B.today || e.id > B.d.entries.length - 12).slice(-40).reverse();
   $('#v-books').innerHTML = `<h2>${T('Hisaab', 'हिसाब', 'Accounts')}</h2><div class="cols"><div class="sheet"><h3>${T('Entries', 'एंट्री', 'Entries')}</h3>${E.map(e => `<div class="pl" ${S.gone.has(e.id) ? 'style="opacity:.5;text-decoration:line-through"' : ''}><b>${T(...(KIND[e.kind] || [e.kind, e.kind, e.kind]))}${e.data.who || e.data.what || e.data.name ? ': ' + esc(e.data.who || e.data.what || e.data.name) : ''}</b><span class="amt">${e.data.of ? '#' + e.data.of : e.data.amount !== undefined ? inr(e.data.amount) : e.data.bill || e.data.paid ? inr(e.data.bill || e.data.paid) : e.data.qty ?? ''}</span><small>${nice(e.day)}, ${e.at.slice(11, 16)} <span class="hash">#${e.id} ${e.hash.slice(0, 8)}</span></small></div>`).join('')}</div>
     <div><div class="sheet"><h3>${T('Khata kisi ne badla?', 'खाता किसी ने बदला?', 'Has anyone changed the khata?')}</h3><p class="note">${T('Har entry par pichhli entry ki chhaap hai. Ek bhi badli to pata chal jayega.', 'हर एंट्री पर पिछली एंट्री की छाप है। एक भी बदली तो पता चल जाएगा।', 'Each entry carries the fingerprint of the one before it, so a changed one shows up.')}</p><div class="go"><button class="btn sm" id="chk">${T('Jaancho', 'जाँचो', 'Check it')}</button></div><p id="chkOut" style="margin-top:8px;font-weight:600"></p></div>
@@ -395,6 +396,8 @@ document.addEventListener('change', async e => { const t = e.target; if (t.datas
   if (t.id === 'rst' && t.files[0]) { try { const n = await B.restore(await t.files[0].text()); toast(`${n} ${T('entry wapas aa gayi', 'एंट्री वापस आ गई', 'entries restored')}`); thread = []; draft = null; labels(); refresh(); } catch (x) { toast(x.message.startsWith('Unexpected') || x instanceof SyntaxError ? 'This is not a Tarazu backup file.' : x.message); } } });
 
 // ───────── start ─────────
+// at midnight the shop moves to the new day by itself; an unsaved slip is left alone until it is saved
+setInterval(async () => { if (B.d && dayOf() !== B.today && !draft && !milao) { await B.open(B.d.mode); labels(); refresh(); } }, 15000);
 B.on(() => { if (B.d) { head(); VIEW[view]?.(); } });
 const P = new URLSearchParams(location.search); let last = 'sample'; try { last = localStorage.getItem('tarazu.last') || 'sample'; } catch { /* private window */ }
 if (!(await B.open(P.has('ask') || P.has('maal') ? 'sample' : last))) await B.open('sample');

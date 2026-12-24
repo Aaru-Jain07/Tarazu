@@ -8,6 +8,8 @@ import { createFilm, dockScale } from './film.js';
 import { initDemo, state, shopUdhaar } from './demo.js';
 import { initMunim } from './munim.js';
 import { initMotion } from './motion.js';
+import { todayIST, timeIST, longDay, inDaysText, onMinute } from './clock.js';
+import { festivals } from './engine.js';
 import { initGali } from './gali.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -131,7 +133,7 @@ function fillActs() {
   $('#a1c').textContent = u.who; $('#a1b').textContent = inr(u.bill); $('#a1p').textContent = inr(u.paid); $('#a1a').textContent = '+' + inr(u.change);
   const s = STOCK[0], c = CATALOGUE.find(x => x.id === s.id), r = forecastRange({ sales: s.sales, horizon: s.daysToSupplier + s.cycle, tag: c.tag }), adv = orderAdvice({ range: r, onShelf: s.onShelf, packSize: c.pack, chosenPacks: 0 });
   $('#a2live').innerHTML = `<div class="kv"><span>${c.name}, next ${s.daysToSupplier + s.cycle} days</span><b>${r.p10}–${r.p90} kg</b></div><div class="kv"><span>Most likely</span><b>${r.p50} kg</b></div><div class="kv"><span>On the shelf</span><b>${s.onShelf} kg</b></div>
-    <div class="kv"><span>Order (bags of ${c.pack})</span><b>${adv.plan} to plan · ${adv.safe} to be safe</b></div>${r.festival ? `<p class="note"><span class="fest">${r.festival.name} in ${r.festival.inDays} days</span> lifts demand around the day.</p>` : ''}`;
+    <div class="kv"><span>Order (bags of ${c.pack})</span><b>${adv.plan} to plan · ${adv.safe} to be safe</b></div>${r.festival ? `<p class="note"><span class="fest">${r.festival.name} ${r.festival.inDays ? inDaysText(r.festival.inDays) : 'is today'}</span>: demand is higher around the day.</p>` : ''}`;
   const sc = CUSTOMERS.map(c => ({ c, b: bharosa(c) })).sort((a, b) => b.b.score - a.b.score);
   $('#a3live').innerHTML = sc.map(({ c, b }) => `<div class="kv"><span>${c.name}</span><b class="band-t ${b.band}">${b.score} · ${b.band}</b></div>`).join('') + `<p class="note">${sc[sc.length - 1].c.name.split(' ')[0]}: ${sc[sc.length - 1].b.reasons[0].text.toLowerCase()}.</p>`;
   const pb = passbook({ months: MONTHS, ...shopUdhaar() });
@@ -143,6 +145,8 @@ function fillActs() {
   fillActs();
   initMunim({ toast });
   initMotion(); initGali($('#maal'));
+  const live = () => { const d = todayIST(), F = festivals(d), f = F.find(x => x.inDays > 0); $('#nowLine').innerHTML = `<b>${longDay(d)}, ${timeIST()}</b> in Mumbai. ${F[0].inDays ? '' : `Today is <b>${F[0].name}</b>. `}Next festival: <b>${f.name}</b>, ${inDaysText(f.inDays)}.`; };
+  live(); onMinute(newDay => { live(); if (newDay) location.reload(); });
   $('#adSkip').onclick = () => { window.__skipAd = true; };
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
   const ready = makeFilm();

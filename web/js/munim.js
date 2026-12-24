@@ -1,4 +1,5 @@
 // Munim ji: the shop's robot munim. Answers only from the engine's numbers; if a question isn't about the shop, he says so.
+import { todayIST } from './clock.js';
 import { t, lang, SPEECH, onLang } from './i18n.js';
 import { bharosa, forecastRange, orderAdvice, parseEntry } from './engine.js';
 import { CATALOGUE, STOCK } from './shop.js';
@@ -20,7 +21,7 @@ const intents = [
     const list = rows.slice(0, 4).map(x => `${x.c.name} × ${x.a.plan}${x.r.festival ? ` (${x.r.festival.name})` : ''}`).join(', ');
     return H() ? `इस बार मँगवाइए: ${list}। हर एक की पूरी रेंज स्टॉक टैब में है।` : `This time, order: ${list}. Each one's full range is in the Stock tab.`; } },
   { k: 'today', test: /aaj|today|hisaab|summary|आज|हिसाब|آج|আজ|இன்று|ఈరోజు|આજે/i, run() {
-    const s = state(), today = s.ledger.filter(e => e.date === '2026-12-23'), given = today.filter(e => e.type === 'credit').reduce((a, e) => a + e.amount, 0), got = today.filter(e => e.type === 'payment').reduce((a, e) => a + e.amount, 0);
+    const s = state(), today = s.ledger.filter(e => e.date === todayIST()), given = today.filter(e => e.type === 'credit').reduce((a, e) => a + e.amount, 0), got = today.filter(e => e.type === 'payment').reduce((a, e) => a + e.amount, 0);
     return H() ? `आज ${today.length} एंट्री: ${inr(got)} जमा हुए, ${inr(given)} उधार गया। खाता पूरा सही है।` : `Today: ${today.length} entries, ${inr(got)} received, ${inr(given)} given on udhaar. The khata checks out.`; } },
   { k: 'score', test: /score|bharosa|भरोसा|trust/i, run(q) {
     const c = state().customers.find(c => q.toLowerCase().includes(c.name.split(' ')[0].toLowerCase()));

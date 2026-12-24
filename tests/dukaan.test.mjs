@@ -15,8 +15,9 @@ test('GST: split an MRP into taxable value and tax', () => {
   assert.match(gstBill([], 'composition').header, /not eligible to collect tax/);
 });
 
+const DEC = MONTHS.map((m, i) => ({ ...m, label: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i] })); // the same sales, pinned to a December
 test('GST: composition = 1% of taxable sales, CMP-08 by the 18th after the quarter, GSTR-4 by 30 June', () => {
-  const g = gstPeriod({ months: MONTHS, mix: GST_SETUP.mix, scheme: 'composition', today: '2026-12-23' });
+  const g = gstPeriod({ months: DEC, mix: GST_SETUP.mix, scheme: 'composition', today: '2026-12-23' });
   const taxable = Math.round(344000 * .79) + Math.round(344000 * .04);
   assert.ok(Math.abs(g.monthTax - Math.round(taxable * .01)) <= 1);
   assert.equal(g.quarter.rows.map(r => r.label).join(), 'Oct,Nov,Dec');
@@ -59,7 +60,7 @@ test('payments: real, edited, old, fake, pending, PIN trick, collect request', (
   assert.equal(checkPayment({ amount: 640, ref: REF.joseph, status: 'pending' }, INBOX, USED_REFS).status, 'pending');
   assert.equal(checkPayment({ amount: 2000, pinTrap: true }, INBOX, USED_REFS).status, 'pin-trap');
   assert.equal(checkPayment({ amount: 1200 }, INBOX, USED_REFS).status, 'request');
-  assert.equal(checkPayment({ amount: 150, name: 'Ravi', at: '15:50' }, INBOX, USED_REFS).status, 'likely');
+  assert.equal(checkPayment({ amount: 150, name: 'Ravi', at: INBOX[1].at }, INBOX, USED_REFS).status, 'likely');
   const sc = parseScreenshotText('Payment Successful\n₹ 1,500\nPaid to LAXMI KIRANA\nUPI transaction ID ' + REF.ravi);
   assert.deepEqual([sc.amount, sc.ref, sc.status], [1500, REF.ravi, 'success']);
   assert.equal(parseScreenshotText('To receive ₹2000 enter your UPI PIN').pinTrap, true);
@@ -71,7 +72,7 @@ test('galla closing: expected cash, a ₹200 gap traced to a sale', () => {
   assert.equal(spokenAmount('galle mein chaar hazaar do sau nabbe hai'), 4290);
   assert.equal(spokenAmount('galla 4,290'), 4290);
   const c = gallaClose({ opening: DAY.opening, events: DAY.events, counted: 4290 });
-  assert.equal(c.diff, -200); assert.ok(c.hints.some(h => /15:40/.test(h.text)));
+  assert.equal(c.diff, -200); assert.ok(c.hints.some(h => h.text.includes(DAY.events.find(e => e.h === '15:40').t)));
   assert.equal(gallaClose({ opening: DAY.opening, events: DAY.events, counted: 4490 }).hints[0].tone, 'ok');
   assert.ok(gallaClose({ opening: DAY.opening, events: DAY.events, counted: 4590 }).hints.some(h => /porter/.test(h.text)));
 });

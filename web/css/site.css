@@ -259,4 +259,4 @@ footer{position:relative;z-index:2;background:var(--green2);color:#bdd6c5;paddin
 @media(max-width:900px),(max-aspect-ratio:1/1){.gali-pin{align-items:flex-end;padding:0 12px 14px;background:var(--green2)}.gali canvas{height:56%;bottom:auto}.gali-card{width:100%;padding:16px 20px 18px;min-height:46%}.gali-card::before,.gali-card::after{display:none}.gali-card .painted{display:none}.gali-card h2{font-size:30px}.gali-card p{font-size:16px}.gt>div{padding:2px 0 0}.gali-card .pay b{font-size:36px}}
 
 .now-line{margin-right:auto;margin-left:22px;font-size:15.5px}.now-line b{font-weight:600}
-@media(max-width:900px){.now-line{margin:4px 0 8px;order:3;width:100%}}
+@media(max-width:900px){.demo-top{flex-wrap:wrap}.demo-top .shopname{flex:1}.now-line{margin:6px 0 0;order:3;flex:0 0 100%}}

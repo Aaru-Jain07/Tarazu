@@ -222,3 +222,5 @@ dev_server.py        zero-install local server
 ```
 
 <sub>Sample data only: every shop, customer, phone number and amount is made up. Not affiliated with WhatsApp, Meta, NPCI or any bank.</sub>
+
+The street, the truck and the people are our own 3D work: `render/street.py` and `render/people.py` sculpt and pose them, with no downloaded models.

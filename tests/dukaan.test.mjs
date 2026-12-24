@@ -24,7 +24,7 @@ test('GST: composition = 1% of taxable sales, CMP-08 by the 18th after the quart
   assert.deepEqual(g.due.map(d => d.date), ['18 Jan 2027', '30 Jun 2027']);
   assert.equal(g.quarter.name, 'Q3 FY 2026-27');
   assert.equal(g.compOK, true);
-  const r = gstPeriod({ months: MONTHS, mix: GST_SETUP.mix, scheme: 'regular' });
+  const r = gstPeriod({ months: DEC, mix: GST_SETUP.mix, scheme: 'regular', today: '2026-12-23' });
   assert.ok(r.outputTax > r.itc && r.payable === r.outputTax - r.itc);
   assert.deepEqual(r.due.map(d => d.date), ['11 Jan 2027', '20 Jan 2027']);
 });

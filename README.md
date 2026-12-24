@@ -58,6 +58,33 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 
 **38 sentence tests** (`tests/understand.test.mjs`) cover Hinglish, Hindi, Marathi and English, first person, two customers in one line, returns, discounts, rates, half, full, less, more, old udhaar, and a wrong remainder.
 
+## 📱 The app
+
+**[`/app`](web/app/)** is a working khata, not a mock-up. It keeps what you tell it in the browser, works without internet after the first visit, and can be put on the home screen.
+
+<img src="docs/app.jpg" width="100%" alt="The Tarazu app reading back three entries from one sentence">
+
+**One box takes everything.** Say it, type it, paste it, or photograph it:
+
+| Put in the box | What happens |
+|---|---|
+| *aaj galle mein 580 hai, Ravi ne 500 ka saman liya 200 diye, maida khatam, light bill 900 diya, chhotu ko 500 advance* | Five separate entries on one slip, each with its amount. One "haan" writes them all |
+| *Ravi ka kitna baaki hai?* | The answer, worked out from the entries, with how it knows |
+| A pasted WhatsApp order | A packing list with prices, a stock check, the udhaar entry and the bill to send back |
+| A pasted bank SMS | A payment on the right khata. The same one twice is refused |
+| A payment screenshot | Checked against the bank messages before you hand over goods |
+| A photo of the supplier's bill | Every line read, the total checked, thin margins pointed out, stock and dues updated |
+| *usne galti se 5000 bheja, wapas maang raha hai* | A plain stop, and what to do instead |
+
+- **It asks, it doesn't guess.** Which Ravi, took it or paid it, on the khata or paid.
+- **Nothing is erased.** A mistake is taken back by another entry, and each entry carries the fingerprint of the one before, so a changed khata shows.
+- **Your own shop.** Start with your name and opening cash, add items, take a backup file, export for the accountant.
+- Replies in Hinglish, Hindi and English.
+
+How well it understands, with the first scores on sentences it had never seen (81% and 79%): [docs/understanding.md](docs/understanding.md).
+
+**Not there yet:** no real shop uses it, there is no second phone or server copy, photo reading needs internet the first time, and stock is an estimate because nobody tells an app about every packet sold.
+
 ## 🌅 One app for the whole day of the shop
 
 | When | What Tarazu does | Try it in the demo |
@@ -115,7 +142,7 @@ GST rates are the GST 2.0 slabs in force since 22 September 2025 (most packaged 
 
 ```bash
 python dev_server.py          # opens http://localhost:8000, nothing to install
-npm test                      # 64 tests: engine, sentence reader, orders, payments, galla, GST, bills (Node 20+)
+npm test                      # 106 tests: engine, sentence reader, orders, payments, galla, GST, bills (Node 20+)
 ```
 
 Deploy: import the repo on Vercel; `vercel.json` serves `web/` as a static site. No keys and no backend needed.
@@ -164,7 +191,7 @@ flowchart LR
 | Stock ranges, festival lift, order chooser, supplier WhatsApp draft | Automatic WhatsApp sending (the owner taps send) |
 | Bharosa score, safe limit, reminders in 13 languages with contact rules | Reading bill photos |
 | Hash-chained khata, tamper demo, CSV export, passbook score | A bank or NBFC partner for the passbook |
-| Sentence reader with step-by-step maths; orders, payment check, galla, GST and bill reader; 64 tests | |
+| Sentence reader with step-by-step maths; orders, payment check, galla, GST and bill reader; 106 tests | |
 | Optional AI reader, numbers checked (needs a free key) | |
 | Munim ji answering from the engine | |
 

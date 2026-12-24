@@ -1,8 +1,9 @@
 // Landing: boot counter tied to the real khata check, the shutter ad, the ray-traced scroll film with a live tarazu, live act panels.
 import { t, setLang, langSelect, apply, lang, onLang, SPEECH } from './i18n.js';
 import { understand, forecastRange, orderAdvice, bharosa, chain, verify, passbook } from './engine.js';
-import { SHOP, CATALOGUE, STOCK, CUSTOMERS, LEDGER, MONTHS } from './shop.js';
+import { SHOP, CATALOGUE, STOCK, CUSTOMERS, LEDGER, MONTHS, SUPPLIERS } from './shop.js';
 import { unlock, SFX, score, BEAT, setMuted, isMuted } from './audio.js';
+import { hear } from './brain.js';
 import { createFilm, dockScale } from './film.js';
 import { initDemo, state, shopUdhaar } from './demo.js';
 import { initMunim } from './munim.js';
@@ -36,15 +37,19 @@ function placeTags(at, a) {
   if (on) [[L, at[0]], [R, at[1]]].forEach(([el, q]) => { el.style.transform = `translate(${q[0]}px, ${q[1]}px) translate(-50%, 0)`; });
 }
 // the hero line: read it with the real engine and put it on the scale
-const WEIGH = ['Ravi ne 500 ka saman liya aur poora paisa diya', 'Meena ne 300 ka liya, 100 ka wapas kiya, 50 diye', 'teen sau pachas ka saman diya, udhaar'];
+const WEIGH = ['Ravi ne 500 ka liya 200 diye, maida khatam, light bill 900 diya', 'Ravi ne 500 ka saman liya aur poora paisa diya', 'Meena ne 300 ka liya, 100 ka wapas kiya, 50 diye'];
 function weighLine(move = true) {
   const text = $('#weighIn').value.trim(); if (!text) return;
-  const r = understand(text, { catalogue: CATALOGUE, customers: CUSTOMERS.map(c => c.name) }), p = r.people[0], out = $('#weighOut');
-  const ask = r.questions.find(q => q.q !== 'customer');
-  if (!p || (ask && !p.bill && !p.paid)) { out.innerHTML = ask ? ask.text : 'Say who took what, and how much they paid.'; return; }
-  const bill = r.people.reduce((s, x) => s + x.bill, 0), paid = r.people.reduce((s, x) => s + x.paid, 0), d = bill - paid;
-  $('#tagLv').textContent = inr(bill); $('#tagRv').textContent = inr(paid);
-  out.innerHTML = d > 0 ? `<b>${inr(d)}</b> goes on the khata` : d < 0 ? `<b>${inr(-d)}</b> comes off the old udhaar` : '<b>Barabar.</b> Nothing goes on the khata';
+  const out = $('#weighOut'), day = new Date().toLocaleDateString('en-CA'); $('#weighApp').href = 'app/index.html?ask=' + encodeURIComponent(text);
+  const h = hear(text, { today: day, catalogue: CATALOGUE, suppliers: SUPPLIERS, customers: CUSTOMERS.map(c => c.name) });
+  if (h.type === 'warn') { out.innerHTML = '<b>Stop.</b> That is a known trick. Do not send money or enter a PIN.'; return; }
+  if (h.type === 'ask') { out.textContent = 'That is a question. The app answers it from the khata.'; return; }
+  let bill = 0, paid = 0, extra = [];
+  if (h.type === 'write' && h.lines.some(l => l.kind === 'sale' && l.bill + (l.paid || 0) > 0)) {
+    h.lines.forEach(l => { if (l.kind === 'sale') { bill += l.bill; paid += l.paid || 0; } else extra.push(l.what || l.name && l.name + (l.kind === 'soldout' ? ' finished' : '') || { count: 'Cash count', staff: 'Helper', home: 'Home', delivery: 'Delivery', suppay: l.who, daysale: "Day's sale" }[l.kind] || 'Money in'); });
+  } else { const r = understand(text, { catalogue: CATALOGUE, customers: CUSTOMERS.map(c => c.name) }); if (h.type === 'write' && h.lines.every(l => l.kind !== 'sale') || !r.people.length) { out.textContent = h.type === 'write' ? 'No customer in this one. The app writes it in the right place.' : 'Say who took what, and how much they paid.'; return; } bill = r.people.reduce((s, x) => s + x.bill, 0); paid = r.people.reduce((s, x) => s + x.paid, 0); }
+  const d = bill - paid; $('#tagLv').textContent = inr(bill); $('#tagRv').textContent = inr(paid);
+  out.innerHTML = (d > 0 ? `<b>${inr(d)}</b> goes on the khata` : d < 0 ? `<b>${inr(-d)}</b> comes off the old udhaar` : '<b>Barabar.</b> Nothing goes on the khata') + (extra.length ? `. Also noted: ${extra.join(', ')}` : '');
   out.classList.toggle('even', d <= 0); if (move) film?.weigh(bill, paid);
 }
 $('#weigh').addEventListener('submit', e => { e.preventDefault(); unlock(); weighLine(); });

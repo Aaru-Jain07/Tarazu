@@ -240,7 +240,7 @@ footer{position:relative;z-index:2;background:var(--green2);color:#bdd6c5;paddin
 
 @media(max-width:1080px){.steps{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:minmax(0,1fr)}.hero-card{width:min(50vw,560px)}}
 @media(max-width:820px){
-  .nav{padding:8px 16px}.nav a.l,.nav .btn{display:none}.burger{display:block}.nav.open{flex-wrap:wrap}.nav.open a.l{display:block;order:5;width:100%}
+  .nav{padding:8px 16px}.nav a.l{display:none}.nav .btn{padding:8px 11px 6px;font-size:14px}.nav select{margin:0 4px;max-width:92px}.brand small{display:none}.burger{display:block}.nav.open{flex-wrap:wrap}.nav.open a.l{display:block;order:5;width:100%}
   .hero{align-items:flex-end;padding:70px 14px 16px}.hero-card{width:100%}h1{font-size:33px;line-height:1.1;position:absolute;top:76px;left:14px;background:var(--green);color:var(--haldi);padding:9px 14px 6px;border-radius:4px}h1 span{display:inline;color:#fff}
   .hero .sub{display:none}.weigh-row{flex-wrap:wrap}.weigh-row .btn{flex:1 1 100%}.weigh-ex button:nth-child(n+2){display:none}
   .act{padding:0 16px;align-items:flex-end;padding-bottom:8vh}.panel{padding:24px 26px}.painted{font-size:76px}
@@ -249,3 +249,4 @@ footer{position:relative;z-index:2;background:var(--green2);color:#bdd6c5;paddin
   .robot{width:56px;height:62px}.shopname small{display:block;margin:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
 .weigh-out.even b{color:var(--leaf)}
+.weigh-app{display:inline-block;margin-top:10px;font-weight:700;color:var(--green)}

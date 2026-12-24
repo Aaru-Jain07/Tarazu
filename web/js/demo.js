@@ -1,3 +1,4 @@
+import { hear } from './brain.js';
 // The live demo on the sample shop: Bolo khata, Stock, Udhaar (Bharosa), Pakka khata.
 import { t, lang, onLang, SPEECH } from './i18n.js';
 import { understand, verifyAI, forecastRange, orderAdvice, bharosa, reminderAllowed, reminderText, chain, verify, passbook } from './engine.js';
@@ -72,6 +73,9 @@ async function runReader(fresh = true) {
   const text = $('#said').value.trim(); if (!text) return;
   if (fresh) answers = { who: {}, extra: '' };
   const ctx = readerCtx();
+  // more than one customer's line (a light bill, something sold out): this small box only does khata lines, the app does the whole day
+  const day = hear(text, { today: SHOP.today, catalogue: CATALOGUE, suppliers: [], customers: ctx.customers });
+  if (day.type !== 'write' && day.type !== 'lost' && day.type !== 'yes' || day.type === 'write' && day.lines.some(l => !['sale', 'moneyin'].includes(l.kind))) { $('#entryCard').innerHTML = `<h3>This one is for the app</h3><p>It is more than a khata line. The app reads the whole of it, asks what is missing, and keeps it.</p><p style="margin-top:14px"><a class="btn sm brass" href="app/index.html?ask=${encodeURIComponent(text)}">Open it in the app</a></p>`; return; }
   let r = understand(text + answers.extra, ctx);
   if (fresh && (r.questions.some(q => q.q !== 'customer') || r.confidence < .55) && await aiAvailable()) {
     $('#entryCard').innerHTML = '<h3>What Tarazu understood</h3><p class="note">Reading it more carefully…</p>';

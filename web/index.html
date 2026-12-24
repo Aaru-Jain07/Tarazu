@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbf6ee'/%3E%3Cpath d='M12 24h40M32 14v36M20 50h24' stroke='%231e2230' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 38q6 8 12 0M46 38q6 8 12 0' stroke='%23b07a1f' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/rozha-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="film/hero_plate.webp" as="image">
-<link rel="stylesheet" href="css/site.css?v=7">
+<link rel="stylesheet" href="css/site.css?v=8">
 </head>
 <body class="locked">
 <a class="sr" href="#demo">Skip to the live demo</a>
@@ -46,7 +46,7 @@
   <a class="l" href="#pilot">Pilot</a>
   <a class="l" href="#faq" data-i18n="nav_faq">FAQ</a>
   <select id="navLang" aria-label="Language"></select>
-  <a class="btn sm" href="#demo" data-i18n="cta_try">Try the live demo</a>
+  <a class="btn sm" href="app/index.html" data-i18n="open_app">Open the app</a>
   <button class="burger" id="burger" aria-label="Menu">☰</button>
 </nav>
 
@@ -65,6 +65,7 @@
           <input type="text" id="weighIn" value="maine 100 ka liya aur sirf 50 diya" autocomplete="off" spellcheck="false"><button class="btn" id="weighGo">Weigh it</button></div>
         <p class="weigh-out" id="weighOut" role="status"></p>
         <div class="weigh-ex" id="weighEx"></div>
+        <a class="weigh-app" id="weighApp" href="app/index.html">Write it in the app</a>
       </form>
     </div>
   </section>
@@ -112,7 +113,7 @@
   </div>
 
   <section class="sec" id="demo">
-    <div class="sec-h"><h2 data-i18n="demo_t">Try it on a sample shop</h2><p>One day at a made-up shop, from the first WhatsApp order to closing the galla. It all runs in your browser, so try to break it.</p></div>
+    <div class="sec-h"><h2 data-i18n="demo_t">Try it on a sample shop</h2><p>One day at a made-up shop, from the first WhatsApp order to closing the galla. It all runs in your browser, so try to break it. Or <a href="app/index.html">open the app</a>, which keeps what you tell it.</p></div>
     <div class="wrap demo">
       <div class="demo-top"><div class="shopname">Laxmi Kirana <small>Vile Parle East, sample data</small></div><select id="demoLang" aria-label="Language"></select></div>
       <div class="demo-body">
@@ -309,6 +310,6 @@
   </button>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module" src="js/main.js?v=8"></script>
 </body>
 </html>

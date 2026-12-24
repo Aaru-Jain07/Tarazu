@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>/\/app$/.test(location.pathname)&&document.write('<base href="'+location.pathname+'/">')</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tarazu app</title><meta name="description" content="Tell Tarazu your shop's day in your own words. It writes the khata, weighs it, and answers from it.">
+<meta name="theme-color" content="#0c4635"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../css/site.css?v=8"><link rel="stylesheet" href="app.css?v=1">
+</head>
+<body class="app">
+<aside class="rail"><a class="brand" href="../index.html">Tarazu <small lang="hi">तराज़ू</small></a>
+  <nav id="tabs" aria-label="Main">
+    <button data-v="talk" class="on"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-t="talk">Baat</span></button>
+    <button data-v="khata"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM6 8h12M10 3v18"/></svg><span data-t="khata">Khata</span></button>
+    <button data-v="stock"><svg viewBox="0 0 24 24"><path d="M4 9l8-5 8 5v10l-8 2-8-2zM4 9l8 3 8-3M12 12v9"/></svg><span data-t="stock">Stock</span></button>
+    <button data-v="books"><svg viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M4 8h16M4 8l-2 6h6zM20 8l-2 6h6z" transform="translate(-1 0) scale(.96)"/></svg><span data-t="books">Hisaab</span></button>
+  </nav>
+  <select id="lang" aria-label="Language"><option value="ro">Hinglish</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
+</aside>
+<header class="bar"><button class="shop" id="shopBtn"></button><div class="sum" id="sum"></div></header>
+<main>
+  <section class="view on" id="v-talk">
+    <div class="thread" id="thread" aria-live="polite"></div>
+    <div class="say">
+      <div class="quick" id="quick"></div>
+      <form id="form"><label class="cam" title="Photo of a bill or a payment"><input type="file" id="photo" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg><span class="sr">Add a photo</span></label>
+        <textarea id="box" rows="1" aria-label="Tell Tarazu what happened" placeholder="Bolo, likho ya paste karo"></textarea>
+        <button type="button" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
+    </div>
+  </section>
+  <section class="view" id="v-khata"></section><section class="view" id="v-stock"></section><section class="view" id="v-books"></section>
+</main>
+<aside class="side"><div class="scale"><canvas id="scale" aria-hidden="true"></canvas></div><div class="weights" id="weights"></div><div class="try" id="try"></div></aside>
+<dialog id="dlg"></dialog><div class="toast" id="toast" role="status"></div>
+<script type="module" src="app.js?v=1"></script>
+</body></html>

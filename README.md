@@ -6,7 +6,7 @@
 
 ![no install](https://img.shields.io/badge/install-nothing-1e7a4c?style=for-the-badge&labelColor=1e2230)
 ![languages](https://img.shields.io/badge/Indian_languages-13-e3a51c?style=for-the-badge&labelColor=1e2230)
-![tests](https://img.shields.io/badge/tests-55_passing-1e7a4c?style=for-the-badge&labelColor=1e2230)
+![tests](https://img.shields.io/badge/tests-112_passing-1e7a4c?style=for-the-badge&labelColor=1e2230)
 ![3D](https://img.shields.io/badge/3D-path_traced-b07a1f?style=for-the-badge&labelColor=1e2230)
 ![audit](https://img.shields.io/badge/khata-SHA--256_chain-c8412b?style=for-the-badge&labelColor=1e2230)
 
@@ -73,10 +73,15 @@ India has about **1.4 crore kirana shops** ([DPIIT/ONDC, Jun 2026](https://www.t
 | A pasted WhatsApp order | A packing list with prices, a stock check, the udhaar entry and the bill to send back |
 | A pasted bank SMS | A payment on the right khata. The same one twice is refused |
 | A payment screenshot | Checked against the bank messages before you hand over goods |
-| A photo of the supplier's bill | Every line read, the total checked, thin margins pointed out, stock and dues updated |
+| A photo of the supplier's bill | Every line read and the total checked. Then say what you counted (*"atta 8, cheeni 18"*): it shows what is missing, any rate that went up since the last bill, what to really pay, and a polite message for the supplier |
+| *5000 mein kya mangaun?* | The best whole cases for that money, from likely sales in 10 days. Nothing that would just sit |
+| *maida 40 par 4 free, loon?* | The real discount, how many days the lot takes to sell, and take it or skip it |
+| *dukaan band karo* | The day's accounts, and how much cash should be in the galla |
 | *usne galti se 5000 bheja, wapas maang raha hai* | A plain stop, and what to do instead |
 
 - **It asks, it doesn't guess.** Which Ravi, took it or paid it, on the khata or paid.
+- **Hands full?** One tap and it keeps listening: it writes the slip, says it aloud, and waits for "haan". "Ruko" stops it. It uses the browser's own speech, so Chrome and internet are needed.
+- **Aaj dhyaan do.** The day's list has rupees beside each line, and estimates are marked as estimates.
 - **Nothing is erased.** A mistake is taken back by another entry, and each entry carries the fingerprint of the one before, so a changed khata shows.
 - **Your own shop.** Start with your name and opening cash, add items, take a backup file, export for the accountant.
 - Replies in Hinglish, Hindi and English.

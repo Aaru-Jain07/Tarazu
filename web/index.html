@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbf6ee'/%3E%3Cpath d='M12 24h40M32 14v36M20 50h24' stroke='%231e2230' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 38q6 8 12 0M46 38q6 8 12 0' stroke='%23b07a1f' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/rozha-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="film/hero_plate.webp" as="image">
-<link rel="stylesheet" href="css/site.css?v=10">
+<link rel="stylesheet" href="css/site.css?v=11">
 </head>
 <body class="locked">
 <a class="sr" href="#demo">Skip to the live demo</a>
@@ -111,6 +111,10 @@
     </div>
   </section>
   </div>
+
+  <section class="gali" id="maal" aria-label="A delivery arrives">
+    <div class="gali-pin"><canvas role="img" aria-label="A painted mini-truck pulls up outside the kirana and its cartons come down"></canvas><div class="panel gali-card"></div></div>
+  </section>
 
   <section class="sec" id="demo">
     <div class="sec-h"><h2 data-i18n="demo_t">Try it on a sample shop</h2><p>One day at a made-up shop, from the first WhatsApp order to closing the galla. It all runs in your browser, so try to break it. Or <a href="app/index.html">open the app</a>, which keeps what you tell it.</p></div>
@@ -266,7 +270,7 @@
     <div class="sec-h"><h2 data-i18n="nav_faq">FAQ</h2><p>Straight answers, including what's not built yet.</p></div>
     <div class="wrap">
       <div class="honest" style="margin-bottom:24px">
-        <div class="card"><h3>Working in this demo</h3><ul class="y"><li>Voice and typed khata in 13 languages, numbers in words and in every Indian script</li><li>Restock ranges with a festival lift and a buy-more-or-less chooser</li><li>Bharosa score with reasons, safe udhaar limit, reminder in the customer's language</li><li>Quiet hours and weekly caps on reminders</li><li>Tamper-proof khata, CSV export, shop passbook score</li><li>WhatsApp and voice-note orders turned into a packing list and a bill, with stock checked</li><li>"Paisa aaya?": payment screenshots checked against the bank's own messages (edited, old, fake, pending, PIN and collect-request tricks)</li><li>Supplier orders grouped by supplier, in their language</li><li>Supplier bill → stock, with total check and margin per item (photo reading via Tesseract.js)</li><li>Night galla closing that traces a cash gap to the entry behind it</li><li>GST on every bill and the month's figures for composition or regular GST</li><li>Munim ji assistant answering from the shop's own numbers</li></ul></div>
+        <div class="card"><h3>Working in this demo</h3><ul class="y"><li>Voice and typed khata in 13 languages, numbers in words and in every Indian script</li><li>Restock ranges with a festival lift and a buy-more-or-less chooser</li><li>Bharosa score with reasons, safe udhaar limit, reminder in the customer's language</li><li>Quiet hours and weekly caps on reminders</li><li>Tamper-proof khata, CSV export, shop passbook score</li><li>WhatsApp and voice-note orders turned into a packing list and a bill, with stock checked</li><li>"Paisa aaya?": payment screenshots checked against the bank's own messages (edited, old, fake, pending, PIN and collect-request tricks)</li><li>Supplier orders grouped by supplier, in their language</li><li>Supplier bill → stock, with total check and margin per item (photo reading via Tesseract.js)</li><li>Goods coming in: the spoken count checked against the bill and the last rate, with a polite message for the supplier (in the app)</li><li>What to buy with the money in hand, whether a "buy 40 get 4" scheme is worth it, and hands-free voice (in the app)</li><li>Night galla closing that traces a cash gap to the entry behind it</li><li>GST on every bill and the month's figures for composition or regular GST</li><li>Munim ji assistant answering from the shop's own numbers</li></ul></div>
         <div class="card"><h3>Not built yet</h3><ul class="n"><li>A real shop's data: everything here is a made-up sample shop</li><li>Sending WhatsApp automatically (the demo opens WhatsApp with the message ready; you press send)</li><li>Reading the shop's bank messages or soundbox automatically (the demo uses sample messages)</li><li>Filing GST returns: Tarazu prepares the figures, the shop or its CA files them</li><li>Photo reading is good on clear printed bills, weak on handwritten ones</li><li>Bank or NBFC partners for the passbook</li><li>A pilot with real shops</li></ul></div>
       </div>
       <div class="faq">
@@ -310,6 +314,6 @@
   </button>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=10"></script>
+<script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>

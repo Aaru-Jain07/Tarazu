@@ -8,6 +8,7 @@ import { createFilm, dockScale } from './film.js';
 import { initDemo, state, shopUdhaar } from './demo.js';
 import { initMunim } from './munim.js';
 import { initMotion } from './motion.js';
+import { initGali } from './gali.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -141,7 +142,7 @@ function fillActs() {
   initDemo({ onChange: () => { fillActs(); }, onSaved: kind => dock?.drop(kind), toast });
   fillActs();
   initMunim({ toast });
-  initMotion();
+  initMotion(); initGali($('#maal'));
   $('#adSkip').onclick = () => { window.__skipAd = true; };
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
   const ready = makeFilm();

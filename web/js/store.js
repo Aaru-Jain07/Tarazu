@@ -15,7 +15,7 @@ function sample(today) {
   const old = CUSTOMERS.flatMap(c => c.history.map(h => ({ c, h }))).sort((a, b) => b.h.day - a.h.day);
   for (const { c, h } of old) add(shift(today, -h.day), '18:00', 'sale', { who: c.name, bill: h.type === 'credit' ? h.amount : 0, paid: h.type === 'payment' ? h.amount : 0, mode: 'cash' });
   add(shift(today, -9), '11:00', 'delivery', { who: 'Mahalaxmi FMCG Distributors', items: [{ id: 'biscuit', name: 'Parle-G 250 g', qty: 48 }], bill: 960, paid: 0, due: shift(today, 1) });
-  add(shift(today, -4), '12:00', 'delivery', { who: 'Shree Ganesh Traders', items: [], bill: 7400, paid: 0, due: today });
+  add(shift(today, -4), '12:00', 'delivery', { who: 'Shree Ganesh Traders', items: [], rates: { atta: 238, sugar: 41, dal: 146, maida: 42, salt: 24, jaggery: 64 }, bill: 7400, paid: 0, due: today });
   for (let i = 7; i > 0; i--) add(shift(today, -i), '21:30', 'daysale', { amount: [6120, 5480, 5760, 6890, 7350, 5210, 5940][i - 1], upi: [2300, 2010, 2240, 2610, 2900, 1980, 2350][i - 1] });
   add(today, '07:30', 'open', { amount: DAY.opening });
   for (const e of DAY.events) if (+e.t.slice(0, 2) < 14) add(today, e.t, e.kind === 'payment' ? 'sale' : e.kind === 'supplier' ? 'suppay' : e.kind === 'sale' ? 'counter' : 'expense', e.kind === 'payment' ? { who: 'Meena Patil', bill: 0, paid: 300, mode: e.mode } : e.kind === 'supplier' ? { who: 'Shree Ganesh Traders', amount: e.amount, mode: 'cash' } : { amount: e.amount, mode: e.mode, what: e.note });
@@ -46,7 +46,7 @@ export class Books {
   addSupplier(name, items = []) { let s = this.d.suppliers.find(x => x.name === name); if (!s) this.d.suppliers.push(s = { id: 's' + this.d.suppliers.length, name, contact: name, lang: 'hi', items: [] }); items.forEach(i => { if (!s.items.includes(i)) s.items.push(i); }); this.save(); return s; }
   // ───────── replay ─────────
   state(day = this.today) {
-    const gone = new Set(this.d.entries.filter(e => e.kind === 'back').map(e => e.data.of)), S = { people: {}, owe: {}, shelf: {}, sold: {}, days: {}, notes: [], counts: [] };
+    const gone = new Set(this.d.entries.filter(e => e.kind === 'back').map(e => e.data.of)), S = { people: {}, owe: {}, shelf: {}, sold: {}, days: {}, notes: [], counts: [], rates: {}, claims: [] };
     this.d.items.forEach(i => { S.shelf[i.id] = i.shelf0 || 0; });
     const D = d => S.days[d] ??= { cash: 0, upi: 0, sales: 0, credit: 0, collected: 0, expense: 0, staff: 0, home: 0, suppliers: 0, open: 0, n: 0, daysale: null, goods: 0, money: 0 };
     for (const e of this.d.entries) {
@@ -63,11 +63,13 @@ export class Books {
       if (e.kind === 'expense') { d.expense += x.amount; put(-x.amount, x.mode); }
       if (e.kind === 'staff') { d.staff += x.amount; put(-x.amount, x.mode); }
       if (e.kind === 'home') { d.home += x.amount; put(-x.amount, x.mode); }
+      if (e.kind === 'delivery') { const at = (id, rate) => { S.rates[id] = { rate, day: e.day, who: x.who }; }; Object.entries(x.rates || {}).forEach(([id, r]) => at(id, r)); (x.items || []).forEach(i => { if (i.rate) at(i.id, i.rate); }); }
+      if (e.kind === 'claim') S.claims.push({ id: e.id, day: e.day, ...x });
       if (e.kind === 'suppay' || e.kind === 'delivery') { const o = S.owe[x.who] ??= { name: x.who, due: 0, bills: [] }; if (e.kind === 'delivery') { o.due += x.bill - (x.paid || 0); if (x.bill > (x.paid || 0)) o.bills.push({ day: e.day, bill: x.bill, left: x.bill - (x.paid || 0), due: x.due }); (x.items || []).forEach(i => { S.shelf[i.id] = (S.shelf[i.id] || 0) + i.qty; }); if (x.paid) { d.suppliers += x.paid; put(-x.paid, x.mode); } } else { o.due -= x.amount; d.suppliers += x.amount; put(-x.amount, x.mode); let a = x.amount; for (const b of o.bills) { const t = Math.min(a, b.left); b.left -= t; a -= t; } o.bills = o.bills.filter(b => b.left > 0); } }
       if (e.kind === 'soldout') S.shelf[x.item] = 0;
       if (e.kind === 'spoiled') S.shelf[x.item] = Math.max(0, (S.shelf[x.item] || 0) - x.qty);
       if (e.kind === 'remind') S.notes.push({ id: e.id, ...x });
-      if (e.kind === 'done') S.notes = S.notes.filter(n => n.id !== x.of);
+      if (e.kind === 'done') { S.notes = S.notes.filter(n => n.id !== x.of); S.claims = S.claims.filter(n => n.id !== x.of); }
       if (e.kind === 'count') { S.counts.push({ day: e.day, ...x }); if (e.day === day) d.cash = x.amount; }
     }
     for (const id in S.shelf) S.shelf[id] = Math.max(0, S.shelf[id]);

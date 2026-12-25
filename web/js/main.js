@@ -41,12 +41,13 @@ function placeTags(at, a) {
 }
 // the hero line: read it with the real engine and put it on the scale
 const WEIGH = ['Ravi ne 500 ka liya 200 diye, maida khatam, light bill 900 diya', 'Ravi ne 500 ka saman liya aur poora paisa diya', 'Meena ne 300 ka liya, 100 ka wapas kiya, 50 diye'];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function weighLine(move = true) {
   const text = $('#weighIn').value.trim(); if (!text) return;
   const out = $('#weighOut'), day = new Date().toLocaleDateString('en-CA'); $('#weighApp').href = 'app/index.html?ask=' + encodeURIComponent(text);
   const h = hear(text, { today: day, catalogue: CATALOGUE, suppliers: SUPPLIERS, customers: CUSTOMERS.map(c => c.name) });
   if (h.type === 'warn') { out.innerHTML = '<b>Stop.</b> That is a known trick. Do not send money or enter a PIN.'; return; }
-  if (h.type === 'ask') { out.textContent = 'That is a question. The app answers it from the khata.'; return; }
+  if (h.type === 'ask') { if (h.q.kind === 'math') out.innerHTML = `<b>${esc(h.q.big)}</b> ${esc(h.q.label[2])}. ${esc(h.q.how[2])}`; else out.innerHTML = `That is a question. <a href="${$('#weighApp').href}">See the app answer it</a>.`; return; }
   let bill = 0, paid = 0, extra = [];
   if (h.type === 'write' && h.lines.some(l => l.kind === 'sale' && l.bill + (l.paid || 0) > 0)) {
     h.lines.forEach(l => { if (l.kind === 'sale') { bill += l.bill; paid += l.paid || 0; } else extra.push(l.what || l.name && l.name + (l.kind === 'soldout' ? ' finished' : '') || { count: 'Cash count', staff: 'Helper', home: 'Home', delivery: 'Delivery', suppay: l.who, daysale: "Day's sale" }[l.kind] || 'Money in'); });

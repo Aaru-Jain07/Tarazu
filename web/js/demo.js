@@ -77,6 +77,7 @@ async function runReader(fresh = true) {
   const ctx = readerCtx();
   // more than one customer's line (a light bill, something sold out): this small box only does khata lines, the app does the whole day
   const day = hear(text, { today: SHOP.today, catalogue: CATALOGUE, suppliers: [], customers: ctx.customers });
+  if (day.type === 'ask' && day.q.kind === 'math') { $('#entryCard').innerHTML = `<h3>${esc(day.q.label[2])}</h3><p style="font-size:2rem;font-weight:700;margin:6px 0">${esc(day.q.big)}</p><p>${esc(day.q.how[2])}</p>${day.q.also ? `<p>${esc(day.q.also[2])}</p>` : ''}`; return; }
   if (day.type !== 'write' && day.type !== 'lost' && day.type !== 'yes' || day.type === 'write' && day.lines.some(l => !['sale', 'moneyin'].includes(l.kind))) { $('#entryCard').innerHTML = `<h3>This one is for the app</h3><p>It is more than a khata line. The app reads the whole of it, asks what is missing, and keeps it.</p><p style="margin-top:14px"><a class="btn sm brass" href="app/index.html?ask=${encodeURIComponent(text)}">Open it in the app</a></p>`; return; }
   let r = understand(text + answers.extra, ctx);
   if (fresh && (r.questions.some(q => q.q !== 'customer') || r.confidence < .55) && await aiAvailable()) {

@@ -8,7 +8,7 @@
 
 ![live](https://img.shields.io/badge/live-tarazu--tan.vercel.app-e3a51c?style=flat-square&labelColor=0d4a38)
 ![understands](https://img.shields.io/badge/understands-Hindi_·_Hinglish_·_Marathi_·_English-0d4a38?style=flat-square)
-[![tests](https://img.shields.io/badge/tests-118_passing-1e7a4c?style=flat-square&labelColor=0d4a38)](tests)
+[![tests](https://img.shields.io/badge/tests-123_passing-1e7a4c?style=flat-square&labelColor=0d4a38)](tests)
 ![install](https://img.shields.io/badge/install-nothing-0d4a38?style=flat-square)
 
 <a href="https://tarazu-tan.vercel.app"><img src="docs/hero.jpg" width="100%" alt="The Tarazu website: a brass scale on a kirana counter, with a box to type or speak a sale"></a>
@@ -56,6 +56,7 @@ No sign-up, no install. Each link opens the live app with that step ready.
 | All day | Udhaar | Writes spoken entries, does the sum and reads it back |
 | All day | "Paid" screenshots | Checks them against the bank's own messages, and refuses the same one twice |
 | Evening | Restock | Gives a likely range from past sales and the next festival |
+| All day | Questions | Works out price sums ("3 kilo 200 ka, to 6 kilo?"), rates, margins, weekly sales and plain maths, in Hindi, Hinglish and English |
 | Night | Closing | Matches the galla to the day and points to the entry behind a gap |
 | Month end | GST | Prepares the figures and due dates. It does not file |
 
@@ -88,7 +89,7 @@ flowchart LR
 This is a **working prototype**. It has not been used by a real shop yet.
 
 - **Accuracy:** 56 of 70 sentences it had never seen were right first time (80%). We wrote those sentences ourselves. [Method and results](docs/understanding.md)
-- **Tests:** 118 automated tests cover the sums, bills, payments, GST and the khata chain.
+- **Tests:** 123 automated tests cover the sums, bills, payments, GST and the khata chain.
 - **Data:** the sample shop's sales, customers and amounts are made up. Dates, festivals and GST deadlines follow the real calendar in India.
 - **Languages:** it understands Hindi, Hinglish, Marathi and English. The website text is in 13 languages; we plan to teach the reader the other ten next.
 - **Limits:** the khata lives in one browser, with a backup file. There are no accounts or second phone yet. Voice needs Chrome or Edge and internet.

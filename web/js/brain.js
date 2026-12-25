@@ -3,6 +3,7 @@
 // Rules only: no model, no network. Sums about customers are done by understand.js, everything else here.
 import { understand, readNumber, normDigits } from './understand.js';
 import { parseOrder } from './dukaan.js';
+import { askShop, QW } from './ask.js';
 
 // ───────── words, in Roman letters and Devanagari ─────────
 const W = (...s) => new Set(s.join(' ').split(' '));
@@ -18,7 +19,7 @@ const V = {
 const HALF = W('aadha adha aadhe adhe half आधा आधे अर्धा अर्धे');
 const EXPENSE = [['Light bill', /\b(light|bijli|electric(ity)?|current)\b|बिजली|लाइट|वीज/], ['Phone and internet', /\b(phone|mobile|internet|wifi|recharge)\b|फोन|रिचार्ज/], ['Transport', /\b(petrol|diesel|auto|tempo|rickshaw|bhaada|hamaal|hamal|hamali|porter|transport)\b|पेट्रोल|टेम्पो|हमाल|रिक्शा/], ['Rent', /\b(kiraya|kiraaya|rent|bhada|bhaada)\b|किराया|भाडे|भाड़ा/], ['Water', /\b(paani|pani|water)\s*(ka|bill|tanker)|पानी (का|बिल)/], ['Chai and snacks', /\b(chai|nashta|naashta|snacks)\b|चाय|नाश्ता|चहा/], ['Cleaning', /\b(safai|jhadu|kachra|cleaning)\b|सफाई|कचरा/], ['Repairs', /\b(repair|repairing|marammat|mistri|plumber|electrician)\b|मरम्मत|मिस्त्री/], ['Bags and packing', /\b(thaili|carry ?bags?|packing|polythene)\b|थैली|पैकिंग/], ['Shop expense', /\b(kharcha|kharch|expense)\b|खर्च/]];
 const TITLE = W('ji jee bhai bhaiya aunty auntie uncle didi bhabhi sir madam saab sahab seth kaka kaki mausi tai chacha chachi mummy papa wale wala wali जी भाई भैया आंटी अंकल दीदी भाभी साहब सेठ काका काकी मौसी ताई चाचा वाले वाला वाली');
-const STOP = new Set([...Object.values(V).flatMap(s => [...s]), ...TITLE, ...'aur and or phir then ani आणि और फिर ka ki ke का की के cha chi che चा ची चे hai hain tha thi the हैं है था थी थे ho gaya gaye gayi हो गया गए गई mein me main में maine mene मैंने मैने mi मी hum humne हमने usne उसने wo woh vo वो sab सब poora pura पूरा aadha adha आधा ne ko se सामान saman saamaan samaan maal माल rupaye rupees rs rupaya रुपये रुपए sirf only सिर्फ फक्त phakt total टोटल bill बिल kilo kg gram litre packet pkt peti box dozen darjan piece pcs bottle किलो पैकेट पेटी दर्जन tarikh tareekh तारीख तक tak liye लिए ke wapas return वापस bhi भी do ek teen cash upi gpay phonepe online paytm कैश नकद nakad ab abhi अभी raha rahe rahi sirf likh likho likhna lena dena लिख लिखो लेना देना the a of for to on in is was i he she from with his her me my gave took goods worth bought rest hua hue hui dijiye हुआ bacha bachi bache left stock order mangana mangwana mangao mangwao kamaya kamai profit munafa fayda chahiye bhej bhejo chutta khulla chillar chota bada naya purana purane purani pehle subah shaam raat dopahar already bola boli kaha karo kar karna diye'.split(' ')]);
+const STOP = new Set([...Object.values(V).flatMap(s => [...s]), ...TITLE, ...'hafta hafte haftey week mahina mahine month हफ्ता हफ्ते हफ़्ते सप्ताह महीना महीने aur and or phir then ani आणि और फिर ka ki ke का की के cha chi che चा ची चे hai hain tha thi the हैं है था थी थे ho gaya gaye gayi हो गया गए गई mein me main में maine mene मैंने मैने mi मी hum humne हमने usne उसने wo woh vo वो sab सब poora pura पूरा aadha adha आधा ne ko se सामान saman saamaan samaan maal माल rupaye rupees rs rupaya रुपये रुपए sirf only सिर्फ फक्त phakt total टोटल bill बिल kilo kg gram litre packet pkt peti box dozen darjan piece pcs bottle किलो पैकेट पेटी दर्जन tarikh tareekh तारीख तक tak liye लिए ke wapas return वापस bhi भी do ek teen cash upi gpay phonepe online paytm कैश नकद nakad ab abhi अभी raha rahe rahi sirf likh likho likhna lena dena लिख लिखो लेना देना the a of for to on in is was i he she from with his her me my gave took goods worth bought rest hua hue hui dijiye हुआ bacha bachi bache left stock order mangana mangwana mangao mangwao kamaya kamai profit munafa fayda chahiye bhej bhejo chutta khulla chillar chota bada naya purana purane purani pehle subah shaam raat dopahar already bola boli kaha karo kar karna diye'.split(' ')]);
 
 const lc = s => s.toLowerCase();
 export const tok = s => normDigits(s).replace(/(\d),(?=\d{2,3}\b)/g, '$1').replace(/₹|\brs\.?(?=\s*\d)/gi, ' ').replace(/(\d)(kg|kgs|kilo|g|gm|ml|l|ltr|k)\b/gi, '$1 $2').replace(/[?!"“”()।|:]/g, ' ').replace(/([^\d\s])\.(?=\s|$)/g, '$1').split(/\s+/).filter(Boolean);
@@ -58,7 +59,7 @@ function dueDay(ws, today) { const i = ws.findIndex(w => /^(tarikh|tareekh|त�
 // ───────── questions about the shop ─────────
 function question(ws, raw, ctx) {
   const j = ws.join(' '), goods = goodsIn(ctx.catalogue), asks = /\?/.test(raw) || has(ws, V.q) || /^(batao|dikhao|show|tell)\b|\b(batao|dikhao|bata do)\b|बताओ|दिखाओ|सांग/.test(j);
-  if (!asks) return null; const R = (kind, x = {}) => ({ kind, ...x });
+  if (!asks && (numbers(ws).length || !QW.test(lc(raw)))) return null; const R = (kind, x = {}) => ({ kind, ...x });
   const money = numbers(ws).length > 0 && (has(ws, V.give) || has(ws, V.credit)) && !/\?/.test(raw) && !has(ws, V.q); if (money) return null;
   const sup = findKnown(ws, ctx.suppliers.map(s => s.name))[0], who = findKnown(ws, ctx.customers), item = goods(ws);
   if (/mangana|mangwana|mangao|order|restock|kharidna|मंगाना|मंगवाना|मागव/.test(j)) return R('restock');
@@ -69,7 +70,7 @@ function question(ws, raw, ctx) {
   if (/\b(kaun|kon|who|kis|kisne|kiska|sabse|sab)\b|कौन|किस|कोण/.test(j) && /pais|पैस|udhaar|udhar|baaki|baki|owe|dena|उधार|बाकी/.test(j)) return R('owers');
   if (/udhaar|udhar|baaki|baki|owe|उधार|बाकी/.test(j)) return R('owers');
   if (/yaad|remind|याद|aaj kya karna|kya karna/.test(j)) return R('todo');
-  if (item && !/bik|sold|sale/.test(j)) return R('stock', { item: item.id });
+  if (item && (!numbers(ws).length || /bach|stock|left|बच/.test(j)) && !/bik|sold|sale/.test(j)) return R('stock', { item: item.id });
   if (/kharcha|kharch|expense|खर्च/.test(j)) return R('expenses');
   if (/sale|bikri|bika|biki|bike|sold|dhanda|बिक्री|बिका|विक्री|धंधा/.test(j)) return R(item ? 'stock' : 'sales', { item: item?.id, day: has(ws, V.yday) ? 'yesterday' : 'today' });
   if (/gst|tax|जीएसटी/.test(j)) return R('gst');
@@ -178,6 +179,7 @@ export function hear(text, ctx) {
   if (/\b(pin|otp)\b|पिन|ओटीपी/.test(j)) return { type: 'warn', why: 'pin' };
   if (/galti se|by mistake|गलती से|चुकून|chukun/.test(j) && /wapas|vapas|return|refund|back|वापस|परत/.test(j)) return { type: 'warn', why: 'mistake' };
   if (/\b(request|collect)\b.*\b(accept|approve|bheji|aayi)\b|scan karke paise|qr scan.*(milega|paise aayenge)/.test(j)) return { type: 'warn', why: 'request' };
+  { const g = goodsIn(ctx.catalogue), who = findKnown(all, ctx.customers)[0]?.name || null, sup = findKnown(all, ctx.suppliers.map(s => s.name))[0]?.name || null, a = askShop(String(text).trim(), ctx, { goods: g, person: who, supplier: sup }); if (a) return { type: 'ask', q: a }; }
   const q = question(all, raw, ctx); if (q) return { type: 'ask', q };
 
   { const n = numbers(all); if (n.length === 2 && /\b(hua|hue|bill)\b|हुआ|हुए|झाले/.test(j) && has(all, V.give) && n[1].v >= n[0].v && !has(all, V.took) && !has(all, V.credit) && !findKnown(all, [...ctx.customers, ...ctx.suppliers.map(x => x.name)]).length && !newName(all, goodsIn(ctx.catalogue)) && !EXPENSE.some(e => e[1].test(j))) return { type: 'change', bill: n[0].v, given: n[1].v, back: n[1].v - n[0].v }; }

@@ -41,7 +41,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="372" view
 <text x="60" y="122" class="r" font-size="82" fill="#fff8e6">Tarazu<tspan class="d" dx="24" font-size="70" fill="#f3b51c">तराज़ू</tspan></text>
 <text x="63" y="160" class="h" font-size="21" fill="#cfe6d8">The kirana owner says it once. Tarazu does the hisaab.</text>
 <rect x="60" y="182" width="500" height="116" rx="8" fill="#fffdf6"/>{text}
-<text x="63" y="332" class="h" font-size="17" fill="#f3c04b">Khata, delivery check, stock and closing, in 13 Indian languages</text>
+<text x="63" y="332" class="h" font-size="17" fill="#f3c04b">Khata, delivery check, stock and closing, in the words of the shop</text>
 <path d="M893 104h14l5 190h-24z" fill="url(#g)"/><path d="M836 306q10-18 48-20h32q38 2 48 20z" fill="url(#g)"/>
 <g class="b"><path d="M745 99.5q155 -13 310 0v9q-155 -5 -310 0z" fill="url(#g)"/><path d="M896 104l4-44 4 44z" fill="#fff0c2"/></g><circle cx="900" cy="104" r="11" fill="#f0c868" stroke="#8a5a12" stroke-width="2"/>
 {L}{Rr}

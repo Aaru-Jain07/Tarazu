@@ -94,3 +94,5 @@ test('supplier bill: lines, HSN skipped, total checked, margin', () => {
   const ocr = parseSupplierBill('Fortune Oil 1L 2 case 1,680.00\nKaju 250g 2 380.00', CATALOGUE);
   assert.equal(ocr.lines[0].units, 24); assert.equal(ocr.unmatched.length, 1);
 });
+
+test('a scanned bill with a stray gap in an amount is still read right', () => { const b = parseSupplierBill(SAMPLE_BILL.replace('288.00', '288 . 00'), CATALOGUE); assert.deepEqual(b.lines.find(l => l.id === 'salt').amount, 288); assert.equal(b.total, 5272); });

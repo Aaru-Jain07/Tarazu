@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tarazu · Har hisaab, barabar</title>
-<meta name="claude:search" content="Tarazu is a landing page and live demo for an AI assistant for Indian kirana shops. A shutter-lift intro opens onto a ray-traced shop counter with a live brass weighing scale that weighs any sentence typed into it, then visitors try voice khata entry, restock ranges, customer credit scores and a tamper-proof ledger on a sample shop. Light, warm, cinematic style in 13 Indian languages.">
-<meta name="description" content="Tarazu is an AI assistant for kirana shops: speak your khata in 13 Indian languages, restock with a likely range, see whose udhaar is safe, and keep a tamper-proof khata.">
+<meta name="claude:search" content="Tarazu is a landing page and live demo for an AI assistant for Indian kirana shops. A shutter-lift intro opens onto a ray-traced shop counter with a live brass weighing scale that weighs any sentence typed into it, then visitors try voice khata entry, restock ranges, customer credit scores and a tamper-proof ledger on a sample shop. Light, warm, cinematic style, with the page text in 13 languages.">
+<meta name="description" content="Tarazu is an AI assistant for kirana shops: speak your khata in Hindi, Hinglish, Marathi or English, restock with a likely range, see whose udhaar is safe, and keep a tamper-proof khata.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fbf6ee'/%3E%3Cpath d='M12 24h40M32 14v36M20 50h24' stroke='%231e2230' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M6 38q6 8 12 0M46 38q6 8 12 0' stroke='%23b07a1f' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/rozha-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="film/hero_plate.webp" as="image">
-<link rel="stylesheet" href="css/site.css?v=14">
+<link rel="stylesheet" href="css/site.css?v=15">
 </head>
 <body class="locked">
 <a class="sr" href="#demo">Skip to the live demo</a>
@@ -231,7 +231,7 @@
     <div class="sec-h"><h2 data-i18n="nav_how">How it works</h2><p>Rules and maths make every decision. AI only listens and reads, and anything it isn't sure of becomes a question, never a guess.</p></div>
     <div class="wrap">
       <div class="steps">
-        <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14"/></svg></i><h3>Speak</h3><p>The owner says a line in any of 13 languages, or types it. Voice runs on the phone's own speech engine.</p><div class="who">Speech to text</div></div>
+        <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14"/></svg></i><h3>Speak</h3><p>The owner says a line in Hindi, Hinglish, Marathi or English, or types it. Voice runs on the phone's own speech engine.</p><div class="who">Speech to text</div></div>
         <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><path d="M10 6h28v36l-4-3-4 3-4-3-4 3-4-3-4 3-4-3z"/><path d="M16 15h16M16 21h16M16 27h10"/></svg></i><h3>Understand</h3><p>Tarazu finds the customer, udhaar or payment, amount and items, including numbers said as words, and reads it back.</p><div class="who">Rules first, AI as a checked helper</div></div>
         <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><rect x="6" y="18" width="14" height="12" rx="6"/><rect x="28" y="18" width="14" height="12" rx="6"/><path d="M18 24h12"/></svg></i><h3>Write it pakka</h3><p>The entry joins a chain of fingerprints, so the khata can't be quietly edited later.</p><div class="who">SHA-256 hash chain</div></div>
         <div class="step"><i class="ico"><svg viewBox="0 0 48 48"><path d="M24 8v32M14 42h20M8 14h32"/><path d="M8 14l-5 12h10zM40 14l-5 12h10z"/></svg></i><h3>Decide</h3><p>Stock ranges, Bharosa scores, polite reminders at allowed hours, and a passbook a bank can read.</p><div class="who">Explainable maths</div></div>
@@ -270,7 +270,7 @@
     <div class="sec-h"><h2 data-i18n="nav_faq">FAQ</h2><p>Straight answers, including what's not built yet.</p></div>
     <div class="wrap">
       <div class="honest" style="margin-bottom:24px">
-        <div class="card"><h3>Working in this demo</h3><ul class="y"><li>Voice and typed khata in 13 languages, numbers in words and in every Indian script</li><li>Restock ranges with a festival lift and a buy-more-or-less chooser</li><li>Bharosa score with reasons, safe udhaar limit, reminder in the customer's language</li><li>Quiet hours and weekly caps on reminders</li><li>Tamper-proof khata, CSV export, shop passbook score</li><li>WhatsApp and voice-note orders turned into a packing list and a bill, with stock checked</li><li>"Paisa aaya?": payment screenshots checked against the bank's own messages (edited, old, fake, pending, PIN and collect-request tricks)</li><li>Supplier orders grouped by supplier, in their language</li><li>Supplier bill → stock, with total check and margin per item (photo reading via Tesseract.js)</li><li>Goods coming in: the spoken count checked against the bill and the last rate, with a polite message for the supplier (in the app)</li><li>What to buy with the money in hand, whether a "buy 40 get 4" scheme is worth it, and hands-free voice (in the app)</li><li>Night galla closing that traces a cash gap to the entry behind it</li><li>GST on every bill and the month's figures for composition or regular GST</li><li>Munim ji assistant answering from the shop's own numbers</li></ul></div>
+        <div class="card"><h3>Working in this demo</h3><ul class="y"><li>Voice and typed khata in Hindi, Hinglish, Marathi and English, with numbers in words. This page itself reads in 13 languages</li><li>Restock ranges with a festival lift and a buy-more-or-less chooser</li><li>Bharosa score with reasons, safe udhaar limit, reminder in the customer's language</li><li>Quiet hours and weekly caps on reminders</li><li>Tamper-proof khata, CSV export, shop passbook score</li><li>WhatsApp and voice-note orders turned into a packing list and a bill, with stock checked</li><li>"Paisa aaya?": payment screenshots checked against the bank's own messages (edited, old, fake, pending, PIN and collect-request tricks)</li><li>Supplier orders grouped by supplier, in their language</li><li>Supplier bill → stock, with total check and margin per item (photo reading via Tesseract.js)</li><li>Goods coming in: the spoken count checked against the bill and the last rate, with a polite message for the supplier (in the app)</li><li>What to buy with the money in hand, whether a "buy 40 get 4" scheme is worth it, and hands-free voice (in the app)</li><li>Night galla closing that traces a cash gap to the entry behind it</li><li>GST on every bill and the month's figures for composition or regular GST</li><li>Munim ji assistant answering from the shop's own numbers</li></ul></div>
         <div class="card"><h3>Not built yet</h3><ul class="n"><li>A real shop's data: everything here is a made-up sample shop</li><li>Sending WhatsApp automatically (the demo opens WhatsApp with the message ready; you press send)</li><li>Reading the shop's bank messages or soundbox automatically (the demo uses sample messages)</li><li>Filing GST returns: Tarazu prepares the figures, the shop or its CA files them</li><li>Photo reading is good on clear printed bills, weak on handwritten ones</li><li>Bank or NBFC partners for the passbook</li><li>A pilot with real shops</li></ul></div>
       </div>
       <div class="faq">
@@ -314,6 +314,6 @@
   </button>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="js/main.js?v=14"></script>
+<script type="module" src="js/main.js?v=15"></script>
 </body>
 </html>

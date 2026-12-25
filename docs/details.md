@@ -88,7 +88,7 @@ GST rates are the GST 2.0 slabs in force since 22 September 2025 (most packaged 
 - **A tarazu that really weighs**: the beam, pans, packets and coins are separate ray-traced parts moved live by `web/js/film.js`. The beam is a damped spring that settles where goods and money balance, each pan swings from its own hook, and whatever lands knocks the beam. The sentence you type in the hero goes through the real reader and onto the scale. When the customer pays in full, the beam comes level: *har hisaab, barabar*.
 - **Signs, not cards**: the page is the shop's painted wall, the four story panels are hand-painted enamel boards with the Hindi word on them, and the shop writes on white paper. Fonts are self-hosted (Rozha One, Hind; SIL Open Font License).
 - **Sound without files**: `web/js/audio.js` makes the shutter rattle, the dholak *dha/na* loop and the brass *ting* with WebAudio. The intro starts muted with a *Tap for sound* chip.
-- **13 languages**: `web/js/i18n.js` has a per-key English fallback, Urdu right-to-left, and speech in and out following the chosen language.
+- **Page text in 13 languages** (the sentence reader itself knows Hindi, Hinglish, Marathi and English): `web/js/i18n.js` has a per-key English fallback, Urdu right-to-left, and speech in and out following the chosen language.
 - **Always today**: `web/js/clock.js` is the only clock. The festival countdown, order advice, khata dates, bank messages, supplier bill and GST dates all follow the real date in India and roll over at midnight. The sample sales figures themselves stay made up.
 - **Honest data**: the sample shop (`web/js/shop.js`) is seeded, so it looks the same on every visit, and is labelled as sample data everywhere.
 

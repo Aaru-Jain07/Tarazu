@@ -70,7 +70,7 @@ const AD_WORDS = [
   { w: 'Subah 7 baje.', at: 0 }, { w: 'Shutter up.', at: 4.6, cls: '' },
   { w: 'Udhaar.', at: 10, cls: '' }, { w: 'Stock.', at: 14, cls: '' }, { w: 'Hisaab.', at: 18, cls: '' },
   { w: 'Sab *dimaag* mein?', at: 22, cls: '', stat: '1.4 crore kirana shops run this way every day' },
-  { w: 'Ab *bolkar*.', at: 28, cls: '', stat: '13 Indian languages, numbers in words, every script' },
+  { w: 'Ab *bolkar*.', at: 28, cls: '', stat: 'Hindi, Hinglish, Marathi or English, numbers in words' },
 ];
 const AD_BEATS = 36;
 async function playAd() {

@@ -7,8 +7,8 @@
 ### [Open the website](https://tarazu-tan.vercel.app) &nbsp;|&nbsp; [Open the app](https://tarazu-tan.vercel.app/app/index.html)
 
 ![live](https://img.shields.io/badge/live-tarazu--tan.vercel.app-e3a51c?style=flat-square&labelColor=0d4a38)
-![languages](https://img.shields.io/badge/Indian_languages-13-0d4a38?style=flat-square)
-[![tests](https://img.shields.io/badge/tests-117_passing-1e7a4c?style=flat-square&labelColor=0d4a38)](tests)
+![understands](https://img.shields.io/badge/understands-Hindi_·_Hinglish_·_Marathi_·_English-0d4a38?style=flat-square)
+[![tests](https://img.shields.io/badge/tests-118_passing-1e7a4c?style=flat-square&labelColor=0d4a38)](tests)
 ![install](https://img.shields.io/badge/install-nothing-0d4a38?style=flat-square)
 
 <a href="https://tarazu-tan.vercel.app"><img src="docs/hero.jpg" width="100%" alt="The Tarazu website: a brass scale on a kirana counter, with a box to type or speak a sale"></a>
@@ -88,8 +88,9 @@ flowchart LR
 This is a **working prototype**. It has not been used by a real shop yet.
 
 - **Accuracy:** 56 of 70 sentences it had never seen were right first time (80%). We wrote those sentences ourselves. [Method and results](docs/understanding.md)
-- **Tests:** 117 automated tests cover the sums, bills, payments, GST and the khata chain.
+- **Tests:** 118 automated tests cover the sums, bills, payments, GST and the khata chain.
 - **Data:** the sample shop's sales, customers and amounts are made up. Dates, festivals and GST deadlines follow the real calendar in India.
+- **Languages:** it understands Hindi, Hinglish, Marathi and English. The website text is in 13 languages; the reader does not know the other nine yet.
 - **Limits:** the khata lives in one browser, with a backup file. There are no accounts or second phone yet. Voice needs Chrome or Edge and internet.
 - **Next:** 5 shops with 50 spoken entries each, then a 10-week pilot with 30 kiranas in Vile Parle and Andheri East. [Pilot plan](docs/details.md#how-well-prove-it-pilot-plan-no-results-yet)
 

@@ -230,7 +230,7 @@ export function supplierOrders(plan, suppliers, catalogue, shop) {
 // ───────────────────────── supplier's bill (photo → text → stock) ─────────────────────────
 const SIZE_UNIT = /^(kg|kgs|g|gm|gms|ml|l|ltr|ltrs|litre)$/i;
 export function parseSupplierBill(text, catalogue) {
-  const rows = normDigits(text).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const rows = normDigits(text).replace(/(\d) ?\. ?(\d\d)(?!\d)/g, '$1.$2').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const out = { supplier: null, billNo: null, date: null, gstin: null, lines: [], unmatched: [], total: null };
   for (const raw of rows) {
     const l = low(raw);

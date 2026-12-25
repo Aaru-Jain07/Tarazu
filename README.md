@@ -90,7 +90,7 @@ This is a **working prototype**. It has not been used by a real shop yet.
 - **Accuracy:** 56 of 70 sentences it had never seen were right first time (80%). We wrote those sentences ourselves. [Method and results](docs/understanding.md)
 - **Tests:** 118 automated tests cover the sums, bills, payments, GST and the khata chain.
 - **Data:** the sample shop's sales, customers and amounts are made up. Dates, festivals and GST deadlines follow the real calendar in India.
-- **Languages:** it understands Hindi, Hinglish, Marathi and English. The website text is in 13 languages; the reader does not know the other ten yet.
+- **Languages:** it understands Hindi, Hinglish, Marathi and English. The website text is in 13 languages; we plan to teach the reader the other ten next.
 - **Limits:** the khata lives in one browser, with a backup file. There are no accounts or second phone yet. Voice needs Chrome or Edge and internet.
 - **Next:** 5 shops with 50 spoken entries each, then a 10-week pilot with 30 kiranas in Vile Parle and Andheri East. [Pilot plan](docs/details.md#how-well-prove-it-pilot-plan-no-results-yet)
 

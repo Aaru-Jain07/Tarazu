@@ -2,7 +2,7 @@
 import { t, setLang, langSelect, apply, lang, onLang, SPEECH } from './i18n.js';
 import { understand, forecastRange, orderAdvice, bharosa, chain, verify, passbook } from './engine.js';
 import { SHOP, CATALOGUE, STOCK, CUSTOMERS, LEDGER, MONTHS, SUPPLIERS } from './shop.js';
-import { unlock, SFX, score, BEAT, setMuted, isMuted } from './audio.js';
+import { unlock, SFX, score, adSound, stopAd, BEAT, setMuted, isMuted } from './audio.js';
 import { hear } from './brain.js';
 import { createFilm, dockScale } from './film.js';
 import { initDemo, state, shopUdhaar } from './demo.js';
@@ -76,10 +76,10 @@ const AD_BEATS = 36;
 async function playAd() {
   const ad = $('#ad'); let skipped = false, soundOn = false, t0 = 0, raf = 0;
   ad.hidden = false; document.body.classList.add('ad-on');
-  const end = () => { if (skipped) return; skipped = true; cancelAnimationFrame(raf); ad.style.transition = 'opacity .6s'; ad.style.opacity = 0; document.body.classList.remove('ad-on'); film?.setWarm(0); weighLine(false); setTimeout(() => { ad.hidden = true; ad.style.opacity = ''; }, 600); heroIn(); try { sessionStorage.setItem('tarazu_ad2', '1'); } catch {} };
+  const end = () => { if (skipped) return; skipped = true; cancelAnimationFrame(raf); stopAd(); ad.style.transition = 'opacity .6s'; ad.style.opacity = 0; document.body.classList.remove('ad-on'); film?.setWarm(0); weighLine(false); setTimeout(() => { ad.hidden = true; ad.style.opacity = ''; }, 600); heroIn(); try { sessionStorage.setItem('tarazu_ad2', '1'); } catch {} };
   $('#adSkip').onclick = e => { e.stopPropagation(); end(); };
-  const startSound = () => { if (soundOn) return; const c = unlock(); if (!c) return; soundOn = true; setMuted(false); $('#adSound').classList.remove('pulse'); $('#adSound').textContent = '♪'; const el = (performance.now() - t0) / 1000;
-    const startBeat = Math.ceil(el / (BEAT / 2)); score(c.currentTime + (startBeat * BEAT / 2 - el), AD_BEATS * 2 - startBeat); if (el < 4 * BEAT) SFX.shutter(c.currentTime + (4 * BEAT - el)); };
+  const startSound = () => { if (soundOn || skipped || window.__skipAd) return; const c = unlock(); if (!c) return; soundOn = true; setMuted(false); $('#adSound').classList.remove('pulse'); $('#adSound').textContent = '♪'; const el = (performance.now() - t0) / 1000;
+    const startBeat = Math.ceil(el / (BEAT / 2)); adSound(() => { score(c.currentTime + (startBeat * BEAT / 2 - el), AD_BEATS * 2 - startBeat); if (el < 4 * BEAT) SFX.shutter(c.currentTime + (4 * BEAT - el)); }); };
   $('#adSound').onclick = e => { e.stopPropagation(); startSound(); };
   ad.addEventListener('click', startSound);
   const keys = e => { if (e.key === 'Escape') end(); else startSound(); }; addEventListener('keydown', keys);
@@ -101,7 +101,7 @@ async function playAd() {
     if (b >= 4 && !$('#shutter').classList.contains('up')) { $('#shutter').classList.add('up'); ad.classList.add('open'); $('.dawn').style.opacity = 0; $('#adShop').classList.add('on'); ad.style.background = 'transparent'; }
     film?.setWarm(.55 * (1 - Math.min(1, Math.max(0, (b - 3) / 24))), true);
     if (b >= 4) film?.setProgress(b < 31 ? Math.sin(Math.min(1, (b - 4) / 27) * Math.PI) * .8 : 0);
-    if (b >= 32 && !$('#adEnd').classList.contains('on')) { $('#adEnd').classList.add('on'); word.classList.add('leave'); stat.classList.remove('on'); if (soundOn) setTimeout(() => SFX.ting(), 1700); }
+    if (b >= 32 && !$('#adEnd').classList.contains('on')) { $('#adEnd').classList.add('on'); word.classList.add('leave'); stat.classList.remove('on'); if (soundOn) setTimeout(() => { if (!skipped) adSound(() => SFX.ting()); }, 1700); }
     if (b >= AD_BEATS + 3) { end(); return; }
     raf = requestAnimationFrame(tick);
   };

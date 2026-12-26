@@ -77,7 +77,7 @@ const AD_BEATS = 36;
 async function playAd() {
   const ad = $('#ad'); let skipped = false, soundOn = false, t0 = 0, raf = 0;
   ad.hidden = false; document.body.classList.add('ad-on');
-  const end = () => { if (skipped) return; skipped = true; cancelAnimationFrame(raf); stopAd(); ad.style.transition = 'opacity .6s'; ad.style.opacity = 0; document.body.classList.remove('ad-on'); film?.setWarm(0); weighLine(false); setTimeout(() => { ad.hidden = true; ad.style.opacity = ''; }, 600); heroIn(); try { sessionStorage.setItem('tarazu_ad2', '1'); } catch {} };
+  const end = () => { if (skipped) return; skipped = true; cancelAnimationFrame(raf); stopAd(); ad.style.transition = 'opacity .6s'; ad.style.opacity = 0; document.body.classList.remove('ad-on'); film?.setWarm(0); onScroll(); weighLine(false); setTimeout(() => { ad.hidden = true; ad.style.opacity = ''; }, 600); heroIn(); try { sessionStorage.setItem('tarazu_ad2', '1'); } catch {} };
   $('#adSkip').onclick = e => { e.stopPropagation(); end(); };
   const startSound = () => { if (soundOn || skipped || window.__skipAd) return; const c = unlock(); if (!c) return; soundOn = true; setMuted(false); $('#adSound').classList.remove('pulse'); $('#adSound').textContent = '♪'; const el = (performance.now() - t0) / 1000;
     const startBeat = Math.ceil(el / (BEAT / 2)); adSound(() => { score(c.currentTime + (startBeat * BEAT / 2 - el), AD_BEATS * 2 - startBeat); if (el < 4 * BEAT) SFX.shutter(c.currentTime + (4 * BEAT - el)); }); };

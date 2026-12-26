@@ -1,9 +1,11 @@
 // The shop film. The kirana was modelled in 3D and path-traced offline (see render/), so the browser only draws finished
 // pictures: 65 frames of one camera move that follows the scroll, plus a live tarazu made of ray-traced parts that really tilts and swings.
 import { INFO } from './film-info.js';
-const load = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i)); i.onerror = () => rej(new Error(src)); i.src = src; });
+const V = '?v=12';
+const load = src => new Promise((res, rej) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i)); i.onerror = () => rej(new Error(src)); i.src = src + V; });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), DEG = Math.PI / 180;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// new pictures get a new address, so nobody sees old and new ones mixed
 const FRAMES = 65, STEP = 16;
 
 // ───────── the live scale: a damped beam, two pendulum pans, things that drop in and knock it ─────────
@@ -73,11 +75,11 @@ export async function createFilm(canvas, { base = 'film/', onFrame } = {}) {
   const url = i => `${base}f${String(i).padStart(2, '0')}.webp`;
   // the five stops first, then the frames between them
   const order = [...Array(FRAMES).keys()].filter(i => i % STEP === 0 || i % step === 0).sort((a, b) => (a % STEP ? (a % 4 ? 2 : 1) : 0) - (b % STEP ? (b % 4 ? 2 : 1) : 0) || a - b);
-  const pull = async () => { while (order.length) { const i = order.shift(); try { const r = await fetch(url(i)); if (r.ok) { blobs[i] = await r.blob(); if (Math.abs(i - p * STEP) < 20) { dirty = true; kick(); } } } catch { await load(url(i)).then(im => { blobs[i] = im; }, () => {}); } } };
+  const pull = async () => { while (order.length) { const i = order.shift(); try { const r = await fetch(url(i) + V); if (r.ok) { blobs[i] = await r.blob(); if (Math.abs(i - p * STEP) < 20) { dirty = true; kick(); } } } catch { await load(url(i)).then(im => { blobs[i] = im; }, () => {}); } } };
   setTimeout(() => { for (let k = 0; k < 4; k++) pull(); }, 60);
   const get = i => { const b = bmp.get(i); if (b) { bmp.delete(i); bmp.set(i, b); return b.close ? b : null; } if (blobs[i] && !bmp.has(i)) { bmp.set(i, {}); createImageBitmap(blobs[i]).then(x => { bmp.set(i, x); dirty = true; kick(); while (bmp.size > (small ? 18 : 34)) { const [k, v] = bmp.entries().next().value; bmp.delete(k); v.close?.(); } }, () => bmp.delete(i)); } return null; };
   const near = (i, d) => { for (let k = 0; k < 12; k++) { const j = i + d * k; if (j < 0 || j >= FRAMES) break; const b = get(j); if (b) return [j, b]; if (k > 1 && !blobs[j]) continue; } return null; };
-  function resize() { const r = canvas.getBoundingClientRect(), d = Math.min(small ? 1.5 : 1.35, devicePixelRatio || 1); W = canvas.width = Math.max(2, Math.round(r.width * d)); H = canvas.height = Math.max(2, Math.round(r.height * d)); live.width = W; live.height = H; dirty = true; kick(); }
+  function resize() { const r = canvas.getBoundingClientRect(), d = Math.min(small ? 1.5 : 1.5, devicePixelRatio || 1); W = canvas.width = Math.max(2, Math.round(r.width * d)); H = canvas.height = Math.max(2, Math.round(r.height * d)); live.width = W; live.height = H; dirty = true; kick(); }
   // cover-fit on wide screens; on phones the picture fills the width around the tarazu and the counter wood runs on below it
   const FX = [.745, .70, .42, .62, .30];
   const fit = (w, h) => {

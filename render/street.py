@@ -6,18 +6,16 @@ import re
 src=open('shop.py').read(); a=src.index('# ── light:'); b=src.index('# ── camera ──')
 s=src[:a]+src[b:]
 s=s.replace("box(0,2.1,0,9,.1,1.08,dado,0); box(0,2.1,1.08,9,.1,2.6,wall,0)","box(0,2.1,0,7.3,.1,1.08,dado,0); box(0,2.1,1.08,7.3,.1,2.6,wall,0)")
-s=s.replace("_lw=box(-3.6,0,0,.1,6,3.6,wall,0); _lw.visible_shadow=False; box(3.7,0,0,.1,6,3.6,wall,0); box(0,0,-.05,9,8,.05,mat('floor','#a89d8c',.6),0)","box(-3.6,.6,0,.1,3.1,3.2,wall,0); box(3.7,.6,0,.1,3.1,3.2,wall,0); box(0,.5,-.05,7.3,3.2,.05,mat('floor','#a89d8c',.6),0)")
+s=s.replace("_lw=box(-3.6,0,0,.1,6,3.6,wall,0); _lw.visible_shadow=False; box(3.7,0,0,.1,6,3.6,wall,0); box(0,0,-.05,9,8,.05,scan('floor','stone/floor_tiles_06',1.5,None,0,.95,.6,(.25,.7),1.),0)","box(-3.6,.6,0,.1,3.1,3.2,wall,0); box(3.7,.6,0,.1,3.1,3.2,wall,0); box(0,.5,-.05,7.3,3.2,.05,scan('floor','stone/floor_tiles_06',1.5,None,0,.95,.6,(.25,.7),1.),0)")
 s=s.replace("box(0,1.2,3.3,9,2.2,.1,wall,0)","box(0,.5,3.12,7.3,3.2,.08,wall,0)")
-exec(s); import time
+os_=__import__('os'); os_.environ['NOPPL']='1'; exec(s); import time
 FY=-1.0; RZ=-.36                                   # shop front line, road level
 def wear(m,base,dark,sc=1.1,rough=.85,bz=.004):      # old plaster: soft patches, rain streaks, grain
     f=noise(m,sc,10,.68); g=noise(m,2.2,8,.6,stretch=(3,3,.22)); mx=N(m,'ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[0].default_value=.5
     link(m,ramp(m,f,[(.3,dark),(.52,base),(.75,base)]),mx.inputs[6]); link(m,ramp(m,g,[(.32,dark),(.55,base),(.8,base)]),mx.inputs[7]); link(m,mx.outputs[2],P(m).inputs['Base Color']); P(m).inputs['Roughness'].default_value=rough; bump(m,noise(m,26,10,.7),.45,bz); return m
-pinkw=wear(mat('pinkw'),'#e2a48c','#b9745c'); creamw=wear(mat('creamw'),'#ead9ae','#bfa36e'); bluew=wear(mat('bluew'),'#8fb9c9','#5f8a9c'); trim=wear(mat('trim'),'#f3ead4','#cdbb95')
-tar=mat('tar'); link(tar,ramp(tar,noise(tar,1.3,12,.72),[(.3,'#3a3a3b'),(.55,'#55534f'),(.75,'#6b675f')]),P(tar).inputs['Base Color']); link(tar,ramp(tar,noise(tar,.5,6),[(.4,.62),(.62,.95)]),P(tar).inputs['Roughness']); bump(tar,noise(tar,120,6,.8),.55,.006)
-kota=wear(mat('kota'),'#a9a48f','#7d7a69',2.4,.7); concrete=wear(mat('conc'),'#b4ada0','#837c70',1.7,.9)
-shut=mat('shut','#3f6f8c',.42,.55); link(shut,ramp(shut,noise(shut,1.6,9,.7),[(.32,'#8a4a26'),(.4,'#3b6780'),(.7,'#4f86a4')]),P(shut).inputs['Base Color'])
-shut2=mat('shut2','#8a3a2a',.45,.5); teal=wear(mat('teal'),'#1f7a6a','#14564a',2,.5); dark=mat('dark','#0b0d10',.35); pglass=mat('pglass','#141d22',.06,0,Coat_Weight=1.0)
+PW='concrete/blue_plaster_weathered'; pinkw=scan('pinkw',PW,2.3,'#d98f73',.92,1.5,.9,(.75,.97),1.2,wear=.30); creamw=scan('creamw',PW,2.6,'#e2cb95',.92,1.6,.8,(.75,.97),1.2,wear=.38); bluew=scan('bluew',PW,2.1,'#7fb0c4',.8,1.45,.9,(.75,.97),1.2,wear=.34); trim=scan('trim',PW,1.9,'#efe2c6',.9,1.75,.5,(.7,.95),1.,wear=.30)
+tar=scan('tar','concrete/concrete_floor_worn_001',3.1,'#59544d',.6,1.25,.6,(.62,.98),1.5,wear=.42); kota=scan('kota','stone/granite_tile',2.2,'#a59c84',.85,2.4,.8,(.55,.9),1.1,wear=.28); concrete=scan('conc','concrete/concrete_slab_wall',2.4,None,0,.85,.7,(.75,.97),1.,wear=.35)
+shut=scan('shut','metal/worn_shutter',1.6,'#3f7395',.85,3.0,1.2,(.4,.8),1.2,wear=.45); shut2=scan('shut2','metal/rusty_metal_shutter',1.6,'#9c4a33',.55,.95,1.1,(.4,.85),1.2,wear=.35); teal=wear(mat('teal'),'#1f7a6a','#14564a',2,.5); dark=mat('dark','#0b0d10',.35); pglass=mat('pglass','#141d22',.06,0,Coat_Weight=1.0)
 # ground
 box(2,-7.4,RZ-.1,60,9.4,.1,tar,0); box(2,-2.05,RZ,60,1.3,.17,concrete,.02)               # road, footpath
 for i in range(-22,27): box(i*1.2+.1,-2.74,RZ-.02,1.16,.12,.21,trim if i%2 else mat('kerb','#2a2b2c',.8),.015)
@@ -72,7 +70,9 @@ def shutter(x0,x1,z1,m):
     n=70; z0=RZ+.2; v=[];f=[]
     for i in range(n+1): z=z0+(z1-z0)*i/n; y=FY+.03-.022*abs(math.sin(i*math.pi/2.5)); v+=[(x0,y,z),(x1,y,z)]
     for i in range(n): f.append((2*i,2*i+1,2*i+3,2*i+2))
-    mesh('sh',v,f,m); box((x0+x1)/2,FY,z0-.03,x1-x0,.06,.07,iron,.005); tube([((x0+x1)/2-.12,FY-.02,z0+.35),((x0+x1)/2+.12,FY-.02,z0+.35)],.012,steel)
+    o_=mesh('sh',v,f,m); w_=o_.data.uv_layers.new(name='W')
+    for l_ in o_.data.loops: c_=o_.data.vertices[l_.vertex_index].co; w_.data[l_.index].uv=(c_.x,c_.z)
+    box((x0+x1)/2,FY,z0-.03,x1-x0,.06,.07,iron,.005); tube([((x0+x1)/2-.12,FY-.02,z0+.35),((x0+x1)/2+.12,FY-.02,z0+.35)],.012,steel)
 def house(x0,x1,m,sh,openx,z1=2.5,top=5.9,step=0):
     a,b_=openx; wallb(x0,a,RZ,z1,m,FY-step); wallb(b_,x1,RZ,z1,m,FY-step); wallb(x0,x1,z1,top,m,FY-step); shutter(a,b_,z1,sh); box((x0+x1)/2,FY-.06-step,top,x1-x0+.1,.5,.12,trim,.01); box((x0+x1)/2,FY-.04-step,RZ,x1-x0,.06,.42,concrete,.01)
 house(4.05,8.9,creamw,shut,(4.75,8.1)); board('nb1',3.5,.55,6.42,2.95,tiltd=84); window(5.4,3.75,.9,1.2,panel); window(7.6,3.75,.9,1.2,panel)
@@ -93,6 +93,7 @@ for i in range(44):
     t=i/43; x=-4.6+9.6*t; z=5.15-.55*4*t*(1-t)*.6-.3*t; y=-1.6-1.5*math.sin(math.pi*t); mesh('bn',[(x-.085,y,z),(x+.085,y,z),(x+.01,y-.03,z-.2)],[(0,1,2)],bun[i%4])
 # ── the mini-truck. Origin: rear axle line, road level; heads to +x ──
 red=mat('red','#c2281a',.28,0,Coat_Weight=.9); P(red).inputs['Coat Roughness'].default_value=.08; link(red,ramp(red,noise(red,2.5,8,.65),[(.3,'#9c1c12'),(.55,'#c62a1b'),(.8,'#d23626')]),P(red).inputs['Base Color'])
+_d=N(red,'ShaderNodeMix',data_type='RGBA'); _g=N(red,'ShaderNodeNewGeometry'); _sp=N(red,'ShaderNodeSeparateXYZ'); link(red,_g.outputs['Position'],_sp.inputs[0]); _mr=N(red,'ShaderNodeMapRange'); _mr.inputs[1].default_value=.75; _mr.inputs[2].default_value=.0; _mr.inputs[3].default_value=0; _mr.inputs[4].default_value=.75; link(red,_sp.outputs[2],_mr.inputs[0]); _mu=N(red,'ShaderNodeMath',operation='MULTIPLY_ADD'); link(red,_mr.outputs[0],_mu.inputs[0]); link(red,ramp(red,noise(red,7,9,.75),[(.35,.1),(.7,1.)]),_mu.inputs[1]); _mu.inputs[2].default_value=.04; link(red,_mu.outputs[0],_d.inputs[0]); _src=P(red).inputs['Base Color'].links[0].from_socket; link(red,_src,_d.inputs[6]); _d.inputs[7].default_value=hexc('#8d7a62'); link(red,_d.outputs[2],P(red).inputs['Base Color']); link(red,ramp(red,noise(red,9,8,.7),[(.35,.22),(.7,.5)]),P(red).inputs['Roughness']); bump(red,noise(red,2.2,3,.5),.12,.006)
 yel=mat('yel','#f2b705',.35,0,Coat_Weight=.6); rub=mat('rub','#17171a',.85); bump(rub,noise(rub,40,4),.4,.004); chrome=mat('chrome','#d9dde0',.12,1); lampg=mat('lampg','#f4f7f8',.05,0,Coat_Weight=1); amber=mat('amber','#f08a12',.2,0,Coat_Weight=1); seat=mat('seat','#4a3527',.8)
 n0=set(S.objects)
 def prism(pts,w,m,y=0,bev=.05):
@@ -154,16 +155,19 @@ move=[carton(.13,(-.42,.04)[n%2],.645+(1-n//2)*CH,ct[(n*3+1)%4]) for n in range(
 home=[(o.location.copy(),o.rotation_euler[2]) for o in move]
 dest=[(.64,-2.02,0),(1.13,-2.00,0),(.65,-2.02,1),(1.12,-2.00,1)]
 # ── morning sky and sun ──
-W=D.worlds.new('w'); S.world=W; W.use_nodes=True; bg=W.node_tree.nodes['Background']; tcw=W.node_tree.nodes.new('ShaderNodeTexCoord'); sep=W.node_tree.nodes.new('ShaderNodeSeparateXYZ'); cr=W.node_tree.nodes.new('ShaderNodeValToRGB'); W.node_tree.links.new(tcw.outputs['Generated'],sep.inputs[0]); W.node_tree.links.new(sep.outputs[2],cr.inputs[0]); W.node_tree.links.new(cr.outputs[0],bg.inputs[0]); e=cr.color_ramp.elements; e[0].position=0; e[0].color=(1,.86,.68,1); e[1].position=.6; e[1].color=(.36,.62,1,1); bg.inputs[1].default_value=.95
-sun=D.lights.new('sun','SUN'); sun.energy=7.5; sun.color=(1,.84,.62); sun.angle=math.radians(.8); so=add(D.objects.new('sun',sun)); so.rotation_euler=Vector((.60,.72,-.62)).to_track_quat('-Z','Y').to_euler()
+def hdri(f,strength,rot=0):
+    W=D.worlds.new('w'); S.world=W; W.use_nodes=True; t=W.node_tree; bg=t.nodes['Background']; e=t.nodes.new('ShaderNodeTexEnvironment'); e.image=D.images.load('/home/claude/render/hdri/'+f+'.exr'); mp=t.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value=(0,0,rot); tc=t.nodes.new('ShaderNodeTexCoord'); t.links.new(tc.outputs['Generated'],mp.inputs[0]); t.links.new(mp.outputs[0],e.inputs[0]); t.links.new(e.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=strength; return W
+hdri('city',1.0,.6)
+sun=D.lights.new('sun','SUN'); sun.energy=8.5; sun.color=(1,.84,.62); sun.angle=math.radians(.8); so=add(D.objects.new('sun',sun)); so.rotation_euler=Vector((.60,.72,-.62)).to_track_quat('-Z','Y').to_euler()
 for x in(-1.6,1.8): bp=D.lights.new('b','POINT'); bp.energy=38; bp.color=(1,.72,.42); bp.shadow_soft_size=.12; add(D.objects.new('b',bp)).location=(x,.5,2.7)
 for o in list(S.objects): 
     if o.name.startswith('gob'): D.objects.remove(o)
-S.view_settings.exposure=-.05; C.caustics_reflective=False
-exec(open('pmat.py').read())
+S.view_settings.exposure=.22; C.caustics_reflective=False
+exec(open('rb.py').read())
+CAST.update(helper=('Wood_Male_01',None,None),loader=('Male_Adult_17',None,None),owner=('Business_Male_06',(.80,.71,.63),None),lady=('Male_Adult_15',None,None))
 # standing in the shop: the owner behind his counter, a customer in front of it
 person('owner',dict(at=(-.62,1.22,0),turn=.32,hands=((-.93,.72,1.055),(-.40,.70,1.055)),grip=(P3(0,0,-1),P3(0,0,-1)),belly=.035,sleeve=1,look=(-.35,.10)),cloth=('kurta',),long=True,seed=3)
-person('lady',dict(at=(-1.42,-.46,0),turn=2.75,h=1.56,hands=(None,(-1.17,-.02,1.06)),grip=(None,P3(0,0,-1)),look=(-.15,.05)),'woman')
+person('lady',dict(at=(-1.42,-.52,0),turn=2.75,h=1.70,hands=(None,(-1.17,-.02,1.06)),grip=(None,P3(0,0,-1)),look=(-.15,.05)),'woman')
 ez=lambda u:max(0,min(1,u)); smooth=lambda u:(lambda t:t*t*t*(t*(t*6-15)+10))(ez(u))
 ARR=30; SET=35; NF=SET+round(NC*PER)+7                 # drives in, settles on its springs, then the cartons are handed down
 HAND=Vector((2.10,-2.86,RZ+1.34))                      # where one man's hands meet the other's
@@ -217,6 +221,9 @@ for o in MV:
         for k in c.keyframe_points: k.interpolation='LINEAR'
 S.render.use_motion_blur=True; S.render.motion_blur_shutter=.45; S.frame_start=0; S.frame_end=NF
 look((.75,-12.4,1.70),(1.45,-1,1.98),30.5,11,(1,-2.4,1.2)); SUN=Vector((.60,.72,-.62))
+_r0=render
+def render(path,w,h,spp,alpha=False): _r0(path,round(w*Q),round(h*Q),spp,alpha)
+Q=1
 def crop(objs,w,h,pad=14):
     bpy.context.view_layer.update(); q=[]
     for o in objs:
@@ -228,7 +235,7 @@ def crop(objs,w,h,pad=14):
 def px(p): v=world_to_camera_view(S,co,Vector(p)); return v.x*1600,(1-v.y)*900
 S.render.resolution_x,S.render.resolution_y=1600,900; bpy.context.view_layer.update(); _q=[px(p) for p in((.30,-2.0,RZ),(4.35,-4.5,RZ+.2),(2.6,-3.6,RZ+2.45),(.4,-3.2,RZ))]; UBOX=[int(min(a for a,_ in _q))-10,int(min(b for _,b in _q)),int(max(a for a,_ in _q))+10,int(max(b for _,b in _q))+34]
 if __name__=='__main__':
-    w,h=1600,900; mode,spp,thr=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]); C.adaptive_threshold=thr; OUT='/home/claude/render/out/'; IJ=OUT+'gali.json'; info=json.load(open(IJ)) if os.path.exists(IJ) else {'w':w,'h':h,'f':{}}
+    w,h=1600,900; Q=float(os.environ.get('Q','1')); mode,spp,thr=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]); C.adaptive_threshold=thr; OUT='/home/claude/render/out2/'; IJ=OUT+'gali.json'; info=json.load(open(IJ)) if os.path.exists(IJ) else {'w':w,'h':h,'f':{}}
     kids=[o for o in S.objects if o.parent is VAN or o.parent in wh or (o.parent and o.parent.parent in wh)]; r=S.render
     if mode=='plate':
         S.frame_set(0); people(0); show(kids+PEOPLE['helper'],False); r.use_motion_blur=False; t=time.time(); render(OUT+(sys.argv[4] if len(sys.argv)>4 else 'G_plate.png'),w,h,spp); print('PLATE',time.time()-t,flush=True); sys.exit()
@@ -242,10 +249,10 @@ if __name__=='__main__':
                 o.location.x=bx
         S.frame_set(k)
         if k<=SET:
-            a=crop(kids+PEOPLE['helper'],w,h); S.frame_set(max(0,k-1)); b=crop(kids,w,h); c=[min(a[0],(a[0]+b[0])//2),min(a[1],b[1]),max(a[2],(a[2]+b[2])//2),max(a[3],b[3])]
+            r.resolution_x=w; r.resolution_y=h; a=crop(kids+PEOPLE['helper'],w,h); S.frame_set(max(0,k-1)); b=crop(kids,w,h); c=[min(a[0],(a[0]+b[0])//2),min(a[1],b[1]),max(a[2],(a[2]+b[2])//2),max(a[3],b[3])]
             if c[2]-c[0]<24: print('off',k); continue
             e_=crop(PEOPLE['loader'],w,h); c=[min(c[0],e_[0]),min(c[1],e_[1]),max(c[2],e_[2]),max(c[3],e_[3])] if k>0 else c
         else: c=[max(0,crop(PEOPLE['loader'],w,h)[0]-190),0,0,0]; c=UBOX
-        S.frame_set(k); info=json.load(open(IJ)) if os.path.exists(IJ) else info; info['f'][str(k)]=c; json.dump(info,open(IJ,'w'))
+        r.use_motion_blur=k<SET; S.frame_set(k); info=json.load(open(IJ)) if os.path.exists(IJ) else info; info['f'][str(k)]=c; json.dump(info,open(IJ,'w'))
         r.use_border=True; r.use_crop_to_border=True; r.border_min_x=c[0]/w; r.border_max_x=c[2]/w; r.border_min_y=1-c[3]/h; r.border_max_y=1-c[1]/h
         render(f,w,h,spp); print('FR',k,c,round(time.time()-t,1),flush=True)

@@ -1,5 +1,5 @@
 exec(open('shop.py').read()); import time
-OUT='/home/claude/render/out/'; tilt(0); bpy.context.view_layer.update()
+OUT='/home/claude/render/out2/'; tilt(0); bpy.context.view_layer.update()
 LAY={'beam':bm,'panL':oL,'panR':oR,**GROUP}; allm=[o for o in S.objects if o.type in('MESH','CURVE')]; info={}
 def proj(p,w,h): c=world_to_camera_view(S,co,Vector(p)); return [c.x*w,(1-c.y)*h]
 def doset(name,setcam,w,h,spp,lspp):
@@ -23,5 +23,5 @@ def doset(name,setcam,w,h,spp,lspp):
         show(g,False)
     for o,v in vis.items(): o.visible_camera=v
     S.render.use_border=False; info[name]=I; json.dump(info,open(OUT+'info.json','w'))
-doset('hero',lambda:at(0),1760,990,56,96)
-doset('dock',lambda:look((SX,SY-2.0,1.385),(SX,SY,1.285),50,2.4,(SX,SY,1.3)),1200,620,64,96)
+doset('hero',lambda:at(0),1920,1080,36,64)
+doset('dock',lambda:look((SX,SY-2.0,1.385),(SX,SY,1.285),50,2.4,(SX,SY,1.3)),1200,620,32,64)

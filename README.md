@@ -129,6 +129,6 @@ Dwarkadas J. Sanghvi College of Engineering, Mumbai
 
 ## Credits
 
-[Tesseract.js](https://github.com/naptha/tesseract.js) reads bills. The fonts are Rozha One and Hind, under the SIL Open Font License. The 3D scenes are made with [Blender](https://www.blender.org). Built with help from AI tools (Claude).
+[Tesseract.js](https://github.com/naptha/tesseract.js) reads bills. The fonts are Rozha One and Hind, under the SIL Open Font License. The 3D scenes are made with [Blender](https://www.blender.org), with scanned surfaces from [Poly Haven](https://polyhaven.com) and rigged people from [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) ([details](THIRD_PARTY.md)). Built with help from AI tools (Claude).
 
 <sub>Every shop, customer, phone number and amount in the demo is made up. Tarazu is not affiliated with WhatsApp, Meta, NPCI or any bank.</sub>

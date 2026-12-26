@@ -88,7 +88,7 @@ body.ad-on .nav,body.ad-on main,body.ad-on .pan-tag,body.ad-on #munim,body.ad-on
 .burger{display:none;border:0;background:none;font-size:24px;padding:2px 8px;color:#fff}
 
 /* the film */
-#stage{position:fixed;inset:0;z-index:0;transition:opacity .4s;background:var(--wall) url(../film/hero_plate.webp) 62% center/cover}#stage canvas{width:100%;height:100%;display:block}
+#stage{position:fixed;inset:0;z-index:0;transition:opacity .4s;background:var(--wall) url(../film/hero_plate.webp?v=12) 62% center/cover}#stage canvas{width:100%;height:100%;display:block}
 #stage.off{opacity:0;visibility:hidden}
 .no3d #stage canvas{display:none}
 .pan-tag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;background:#fff;border-radius:3px;padding:6px 12px 3px;font:600 15px var(--body);box-shadow:0 6px 16px rgba(10,30,20,.28);transition:opacity .25s;white-space:nowrap}
@@ -99,7 +99,7 @@ main{position:relative;z-index:2}
 .hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px var(--pad) 40px}
 .hero-card{width:min(41.5vw,600px)}
 h1{font-size:clamp(54px,6.9vw,118px);line-height:.94;color:var(--green)}h1 span{display:block}
-.hero .sub{font-size:clamp(17px,1.45vw,21px);line-height:1.5;color:var(--ink);margin:20px 0 26px;max-width:33em}
+.hero .sub{font-size:clamp(17px,1.45vw,21px);line-height:1.5;color:var(--ink);margin:20px 0 26px;max-width:29em;font-weight:600}
 .weigh{background:#fff;border-radius:4px;padding:18px 18px 14px;box-shadow:0 24px 50px -18px rgba(8,40,28,.5)}
 .weigh label{display:block;font-weight:600;font-size:15px;margin-bottom:8px;color:var(--ink2)}
 .weigh-row{display:flex;gap:8px;align-items:stretch}
@@ -260,3 +260,5 @@ footer{position:relative;z-index:2;background:var(--green2);color:#bdd6c5;paddin
 
 .now-line{margin-right:auto;margin-left:22px;font-size:15.5px}.now-line b{font-weight:600}
 @media(max-width:900px){.demo-top{flex-wrap:wrap}.demo-top .shopname{flex:1}.now-line{margin:6px 0 0;order:3;flex:0 0 100%}}
+/* morning light on the wall behind the title, so it reads on the shaded plaster */
+@media(min-width:761px){.hero{position:relative}.hero::before{content:"";position:absolute;left:0;top:0;width:47vw;height:78%;background:linear-gradient(180deg,rgba(236,243,226,.80),rgba(236,243,226,.62) 62%,rgba(236,243,226,0));-webkit-mask:linear-gradient(90deg,#000 78%,transparent);mask:linear-gradient(90deg,#000 78%,transparent);pointer-events:none}.hero-card{position:relative}[dir=rtl] .hero::before{left:auto;right:0;transform:scaleX(-1)}}

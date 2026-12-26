@@ -11,7 +11,7 @@ const SAID = [['atta', 'atta 8'], ['sugar', 'cheeni 18'], ['dal', 'dal 10'], ['m
 export function initGali(root, base = 'film/gali2/') {
   const canvas = root.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false }), card = root.querySelector('.gali-card');
   const img = {}, bill = parseSupplierBill(SAMPLE_BILL, CATALOGUE); let plate = null, W = 1, H = 1, p = 0, target = 0, raf = 0, last = 0, asked = false, shown = '';
-  const load = (src, k) => new Promise(r => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { if (k === undefined) plate = i; else img[k] = i; kick(); r(); }); i.onerror = r; i.src = src; });
+  const load = (src, k) => new Promise(r => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { if (k === undefined) plate = i; else img[k] = i; kick(); r(); }); i.onerror = r; i.src = src + '?v=12'; });
   async function fetchAll() { if (asked) return; asked = true; await load(base + 'plate.webp'); const small = innerWidth < 760, q = Object.keys(G.f).map(Number).filter(k => !small || k % 2 === 0 || k === G.set).sort((a, b) => (a % 4 ? a % 2 ? 2 : 1 : 0) - (b % 4 ? b % 2 ? 2 : 1 : 0) || a - b); q.unshift(G.set, G.end); const run = async () => { while (q.length) { const k = q.shift(); if (!img[k]) await load(`${base}${String(k).padStart(2, '0')}.webp`, k); } }; for (let i = 0; i < 5; i++) run(); }
   const near = k => { for (let d = 0; d < 8; d++) { if (img[k - d]) return k - d; if (img[k + d] && k + d <= G.end) return k + d; } return null; };
   const frameAt = v => v < .34 ? v / .34 * G.set : v < .37 ? G.set : G.set + clamp((v - .37) / .41) * (G.end - G.set);
